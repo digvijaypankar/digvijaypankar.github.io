@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block title %}Automated UPI SMS Verification{% endblock %}
+
+{% block content %}
+<div class="card">
+  <h3 style="margin-bottom: 0.5rem;"><i class="fa-solid fa-receipt" style="color: var(--primary);"></i> Automated UPI Bank SMS Reconciler</h3>
+  <p style="color: var(--muted); font-size: 0.88rem; margin-bottom: 1.25rem;">
+    Paste any bank credit SMS (HDFC, SBI, ICICI, Axis, PhonePe, Paytm, etc.). The regex parser will instantly extract the 12-digit UTR/RRN, amount, bank, and payer details.
+  </p>
+
+  <form method="POST" action="/payments">
+    <div style="margin-bottom: 1rem;">
+      <textarea name="raw_sms" rows="3" required placeholder="Paste bank SMS here, e.g. 'Dear Customer, INR 2,499.00 credited to A/C XX4921 on 23-Nov-26 via UPI:432891829381 from payer@okhdfcbank...'" style="width: 100%; padding: 0.75rem; background: #0b1120; border: 1px solid var(--border); color: #fff; border-radius: 8px; font-family: 'JetBrains Mono', monospace; font-size: 0.85rem;"></textarea>
+    </div>
+    <button type="submit" class="btn btn-primary"><i class="fa-solid fa-wand-magic-sparkles"></i> Parse &amp; Verify Payment</button>
+  </form>
+</div>
+
+<div class="card">
+  <h3 style="margin-bottom: 1rem;"><i class="fa-solid fa-clock-rotate-left" style="color: var(--emerald);"></i> Reconciled UPI Transactions</h3>
+  <table>
+    <thead>
+      <tr>
+        <th>UTR / Ref Number</th>
+        <th>Bank</th>
+        <th>Amount</th>
+        <th>Sender</th>
+        <th>Status</th>
+        <th>Reconciled At</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for pay in payments %}
+      <tr>
+        <td style="font-family: 'JetBrains Mono', monospace; font-weight: 700; color: var(--primary);">
+          {{ pay['utr_number'] }}
+        </td>
+        <td>{{ pay['bank_name'] }}</td>
+        <td style="font-weight: 700; color: #34d399;">₹{{ "{:,.2f}".format(pay['amount']) }}</td>
+        <td style="color: var(--muted); font-size: 0.85rem;">{{ pay['sender_vpa_or_phone'] }}</td>
+        <td><span class="badge badge-success">{{ pay['status'] }}</span></td>
+        <td style="font-size: 0.8rem; color: var(--muted);">{{ pay['created_at'][:19] }}</td>
+      </tr>
+      {% endfor %}
+      {% if not payments %}
+      <tr>
+        <td colspan="6" style="text-align: center; color: var(--muted); padding: 2rem;">No UPI transactions recorded yet.</td>
+      </tr>
+      {% endif %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

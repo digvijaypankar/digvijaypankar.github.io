@@ -1,0 +1,21 @@
+{
+  "app_name": "AutoBackup Copier",
+  "version": "2.1.0",
+  "backup_settings": {
+    "source_directory": "C:\\BackupSource",
+    "destination_directory": "D:\\Backups\\AutoCopier",
+    "backup_interval_hours": 24,
+    "auto_backup_enabled": true,
+    "retry_attempts_on_locked": 3,
+    "retry_delay_seconds": 2,
+    "included_extensions": [],
+    "excluded_extensions": [".tmp", ".bak", ".log", ".crdownload"],
+    "excluded_directories": [".git", "node_modules", "__pycache__", "temp", "tmp"]
+  },
+  "licensing": {
+    "server_url": "https://digvijay7474.pythonanywhere.com",
+    "license_key": "DEMO-ENTP-2026-ABCD-EFGH",
+    "client_seed": "CP_SEC_SEED_2026_DELTA_BACKUP_KEY",
+    "offline_grace_days": 7
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "app_name": "Sticker Printing Software",
+  "version": "2.0.0",
+  "company_header": "COMPSERV ENTERPRISE LOGISTICS",
+  "label_settings": {
+    "width_mm": 100,
+    "height_mm": 50,
+    "dpi": 203,
+    "barcode_type": "code128",
+    "show_company_header": true,
+    "show_batch_date": true,
+    "font_title_size": 18,
+    "font_body_size": 14
+  },
+  "sql_server": {
+    "server": "localhost\\SQLEXPRESS",
+    "database": "ERP_InventoryDB",
+    "use_windows_auth": true,
+    "username": "sa",
+    "password": "",
+    "query_or_sp": "EXEC sp_GetPendingDispatchLabels",
+    "is_stored_procedure": true
+  },
+  "default_excel_file": "sample_stickers.xlsx"
+}

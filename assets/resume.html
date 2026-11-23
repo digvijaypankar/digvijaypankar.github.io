@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Resume - Digvijay Satappa Pankar | Software Developer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    :root {
+      --primary: #0284c7;
+      --text-dark: #0f172a;
+      --text-muted: #475569;
+      --border: #e2e8f0;
+      --bg-light: #f8fafc;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      color: var(--text-dark);
+      background: #f1f5f9;
+      line-height: 1.5;
+      padding: 2rem 1rem;
+    }
+
+    .resume-container {
+      max-width: 850px;
+      margin: 0 auto;
+      background: #ffffff;
+      padding: 3rem;
+      border-radius: 12px;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+      position: relative;
+    }
+
+    .resume-actions {
+      position: fixed;
+      top: 1.5rem;
+      right: 1.5rem;
+      display: flex;
+      gap: 0.75rem;
+      z-index: 100;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.6rem 1.2rem;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      text-decoration: none;
+      box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+      transition: background 0.2s;
+    }
+
+    .btn:hover { background: #0369a1; }
+    .btn-back { background: #475569; }
+    .btn-back:hover { background: #334155; }
+
+    /* Header */
+    .header {
+      border-bottom: 2px solid var(--primary);
+      padding-bottom: 1.5rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .name {
+      font-size: 2.2rem;
+      font-weight: 800;
+      color: #0f172a;
+      letter-spacing: -0.02em;
+    }
+
+    .title {
+      font-size: 1.2rem;
+      color: var(--primary);
+      font-weight: 600;
+      margin-top: 0.25rem;
+    }
+
+    .contact-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.25rem;
+      margin-top: 0.85rem;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    .contact-item {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .contact-item a { color: var(--text-muted); text-decoration: none; }
+    .contact-item a:hover { color: var(--primary); }
+
+    /* Sections */
+    .section { margin-bottom: 1.75rem; }
+
+    .section-title {
+      font-size: 1.05rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #0f172a;
+      font-weight: 800;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.35rem;
+      margin-bottom: 0.85rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .section-title i { color: var(--primary); font-size: 1rem; }
+
+    p { font-size: 0.92rem; color: var(--text-muted); margin-bottom: 0.5rem; line-height: 1.6; }
+
+    /* Skills Grid */
+    .skills-grid {
+      display: grid;
+      grid-template-columns: 140px 1fr;
+      gap: 0.5rem 1rem;
+      font-size: 0.9rem;
+    }
+
+    .skill-cat { font-weight: 700; color: #1e293b; }
+    .skill-items { color: var(--text-muted); }
+
+    /* Experience */
+    .job { margin-bottom: 1.25rem; }
+
+    .job-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 0.25rem;
+    }
+
+    .job-title { font-size: 1rem; font-weight: 700; color: #0f172a; }
+    .job-company { font-weight: 600; color: var(--primary); }
+    .job-date { font-size: 0.85rem; font-weight: 600; color: var(--text-muted); font-family: 'JetBrains Mono', monospace; }
+
+    .job-bullets {
+      list-style-type: square;
+      padding-left: 1.25rem;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin-top: 0.5rem;
+    }
+
+    .job-bullets li { margin-bottom: 0.35rem; line-height: 1.5; }
+
+    /* Education */
+    .edu-item { margin-bottom: 1rem; }
+    .edu-header { display: flex; justify-content: space-between; font-size: 0.95rem; font-weight: 700; }
+    .edu-inst { font-size: 0.88rem; color: var(--text-muted); }
+    .edu-grade { display: inline-block; font-size: 0.8rem; font-weight: 600; background: #e0f2fe; color: #0369a1; padding: 0.15rem 0.5rem; border-radius: 4px; margin-top: 0.25rem; }
+
+    /* Projects in Resume */
+    .project-item { margin-bottom: 1rem; }
+    .project-header { display: flex; justify-content: space-between; font-weight: 700; font-size: 0.92rem; }
+    .project-desc { font-size: 0.88rem; color: var(--text-muted); margin-top: 0.2rem; }
+
+    @media print {
+      body { background: #fff; padding: 0; }
+      .resume-container { box-shadow: none; padding: 1.5rem; width: 100%; max-width: 100%; }
+      .resume-actions { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="resume-actions">
+    <button class="btn" onclick="window.print()"><i class="fa-solid fa-print"></i> Print / Save as PDF</button>
+    <a href="../index.html" class="btn btn-back"><i class="fa-solid fa-arrow-left"></i> Back to Portfolio</a>
+  </div>
+
+  <div class="resume-container">
+    <header class="header">
+      <h1 class="name">Digvijay Satappa Pankar</h1>
+      <h2 class="title">Software Developer &amp; Windows Systems Engineer</h2>
+      <div class="contact-bar">
+        <div class="contact-item"><i class="fa-solid fa-location-dot"></i> Kolhapur, Maharashtra, India</div>
+        <div class="contact-item"><i class="fa-solid fa-phone"></i> +91 9922193414</div>
+        <div class="contact-item"><i class="fa-solid fa-envelope"></i> <a href="mailto:digvijaypankar73@gmail.com">digvijaypankar73@gmail.com</a></div>
+        <div class="contact-item"><i class="fa-brands fa-github"></i> <a href="https://github.com/digvijay7474" target="_blank">github.com/digvijay7474</a></div>
+      </div>
+    </header>
+
+    <!-- Professional Summary -->
+    <section class="section">
+      <h3 class="section-title"><i class="fa-solid fa-user"></i> Professional Summary</h3>
+      <p>
+        Results-oriented Software Developer with 2+ years of professional experience at Compserv Consultants Pvt. Ltd. delivering enterprise ERP platforms, high-throughput MS SQL Server databases, and native Windows desktop tools. Adept at deep query tuning, authoring robust stored procedures, and creating complex Crystal Reports. Deep passion for low-level Windows systems programming (Ctypes, Win32, psapi), standalone PyInstaller packaging, and cryptographic licensing algorithms.
+      </p>
+    </section>
+
+    <!-- Technical Skills -->
+    <section class="section">
+      <h3 class="section-title"><i class="fa-solid fa-screwdriver-wrench"></i> Technical Competencies</h3>
+      <div class="skills-grid">
+        <div class="skill-cat">Backend &amp; ERP:</div>
+        <div class="skill-items">C#, .NET Core, .NET Framework, ASP.NET MVC, VB.NET, ADO.NET, RESTful Web APIs</div>
+
+        <div class="skill-cat">Databases:</div>
+        <div class="skill-items">MS SQL Server, Query Optimization, Stored Procedures, Indexes, Triggers, Crystal Reports, SQLite</div>
+
+        <div class="skill-cat">Desktop &amp; Systems:</div>
+        <div class="skill-items">Python 3.x, Windows ctypes (psapi, advapi32, kernel32), PyInstaller (.exe), CustomTkinter, pystray</div>
+
+        <div class="skill-cat">Web &amp; Frontend:</div>
+        <div class="skill-items">Flask, Angular, HTML5, CSS3, JavaScript (ES6+), JSON, Bootstrap</div>
+
+        <div class="skill-cat">Hardware &amp; Tools:</div>
+        <div class="skill-items">OpenCV (cv2), Arduino (C/C++), Git, GitHub, Visual Studio, VS Code, Postman</div>
+      </div>
+    </section>
+
+    <!-- Professional Experience -->
+    <section class="section">
+      <h3 class="section-title"><i class="fa-solid fa-briefcase"></i> Work Experience</h3>
+      <div class="job">
+        <div class="job-header">
+          <div>
+            <span class="job-title">Software Developer</span> – 
+            <span class="job-company">Compserv Consultants Private Limited</span>
+          </div>
+          <span class="job-date">January 2024 – Present</span>
+        </div>
+        <div style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.4rem;">
+          <i class="fa-solid fa-building"></i> Enterprise IT Solutions &amp; ERP Consulting | Kolhapur, Maharashtra
+        </div>
+        <ul class="job-bullets">
+          <li>Architected, developed, and deployed high-performance ERP business modules utilizing C#, .NET Core, ASP.NET MVC, and ADO.NET for manufacturing and retail clients.</li>
+          <li>Engineered complex SQL Server stored procedures, views, and indexes; conducted comprehensive query optimization that slashed report generation times by up to 60%.</li>
+          <li>Designed and formatted multi-page operational and compliance Crystal Reports directly integrated with desktop ERP suites.</li>
+          <li>Collaborated closely with cross-functional stakeholders to deliver secure, transactional data workflows and audit logging.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Key Projects -->
+    <section class="section">
+      <h3 class="section-title"><i class="fa-solid fa-diagram-project"></i> Selected Software &amp; Desktop Projects</h3>
+      
+      <div class="project-item">
+        <div class="project-header">
+          <span>Boost &amp; RAM Free Software (Windows Optimizer)</span>
+          <span style="font-size: 0.82rem; font-weight: 500; color: var(--primary);">Python, ctypes, psapi, CustomTkinter</span>
+        </div>
+        <p class="project-desc">
+          Windows RAM optimizer reclaiming memory via native <code>psapi.EmptyWorkingSet</code> and standby list purge (<code>ntdll.NtSetSystemInformation</code>). Auto-boost triggers at >75% RAM with 60s cooldown, deep temp cleanup, and system tray support.
+        </p>
+      </div>
+
+      <div class="project-item">
+        <div class="project-header">
+          <span>AutoBackup Copier &amp; Central License Hub</span>
+          <span style="font-size: 0.82rem; font-weight: 500; color: var(--primary);">Python, Flask, SQLite, HMAC-SHA256</span>
+        </div>
+        <p class="project-desc">
+          Delta backup client with 24-hr scheduling and file filtering paired with an online Flask licensing portal enforcing hardware-locked HMAC-SHA256 licenses, remote killswitches, and automated bank SMS payment verification for UPI.
+        </p>
+      </div>
+
+      <div class="project-item">
+        <div class="project-header">
+          <span>Date Changer Utility</span>
+          <span style="font-size: 0.82rem; font-weight: 500; color: var(--primary);">Python, kernel32.SetFileTime, Tkinter</span>
+        </div>
+        <p class="project-desc">
+          Windows desktop utility to view and modify file/folder Created, Modified, and Accessed timestamps using native Win32 APIs with presets and an explicitly guarded system clock adjustment mode.
+        </p>
+      </div>
+
+      <div class="project-item">
+        <div class="project-header">
+          <span>Sticker Printing Software</span>
+          <span style="font-size: 0.82rem; font-weight: 500; color: var(--primary);">Python, MS SQL (pyodbc), Excel, win32print</span>
+        </div>
+        <p class="project-desc">
+          Desktop utility to generate and print industrial box labels with Code128 barcodes, item codes, item names, and invoice numbers directly from SQL Server or Excel.
+        </p>
+      </div>
+    </section>
+
+    <!-- Education -->
+    <section class="section">
+      <h3 class="section-title"><i class="fa-solid fa-graduation-cap"></i> Education</h3>
+      
+      <div class="edu-item">
+        <div class="edu-header">
+          <span>Master of Science (M.Sc.) in Computer Science</span>
+          <span class="job-date">March 2024</span>
+        </div>
+        <div class="edu-inst">Shivaji University, Kolhapur, Maharashtra</div>
+        <span class="edu-grade">First Class (A Grade)</span>
+      </div>
+
+      <div class="edu-item">
+        <div class="edu-header">
+          <span>Bachelor of Science (B.Sc.) in Electronics</span>
+          <span class="job-date">March 2022</span>
+        </div>
+        <div class="edu-inst">Vivekanand College, Kolhapur, Maharashtra</div>
+        <span class="edu-grade">First Class with Distinction</span>
+      </div>
+    </section>
+  </div>
+</body>
+</html>

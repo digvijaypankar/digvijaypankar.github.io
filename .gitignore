@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.env
+.venv/
+env/
+venv/
+ENV/
+
+# PyInstaller & Build artifacts
+build/
+dist/
+*.spec
+*.exe
+
+# Databases
+*.db
+*.sqlite3
+
+# Temporary & Test files
+*.tmp
+*.bak
+*.bmp
+test_sticker.png
+
+# OS
+Thumbs.db
+Desktop.ini
+.DS_Store

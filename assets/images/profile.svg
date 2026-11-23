@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="100%" height="100%">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a" />
+      <stop offset="50%" stop-color="#1e1b4b" />
+      <stop offset="100%" stop-color="#0284c7" />
+    </linearGradient>
+    <linearGradient id="cyberGlow" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8" />
+      <stop offset="50%" stop-color="#818cf8" />
+      <stop offset="100%" stop-color="#10b981" />
+    </linearGradient>
+    <linearGradient id="suitGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1e293b" />
+      <stop offset="100%" stop-color="#0f172a" />
+    </linearGradient>
+    <filter id="glowFilter" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="8" result="blur" />
+      <feComposite in="SourceGraphic" in2="blur" operator="over" />
+    </filter>
+  </defs>
+
+  <!-- Background Base -->
+  <rect width="400" height="400" rx="40" fill="url(#bgGrad)" />
+
+  <!-- Circuit Pattern Accents -->
+  <g stroke="#38bdf8" stroke-width="1.5" stroke-opacity="0.25" fill="none">
+    <path d="M 40 80 H 120 L 150 110 H 220" />
+    <circle cx="220" cy="110" r="4" fill="#38bdf8" fill-opacity="0.6" />
+    <path d="M 360 80 H 280 L 250 110 H 220" />
+    <path d="M 40 320 H 110 L 140 290 H 200" />
+    <circle cx="200" cy="290" r="4" fill="#10b981" fill-opacity="0.6" />
+    <path d="M 360 320 H 290 L 260 290" />
+    <circle cx="260" cy="290" r="4" fill="#818cf8" fill-opacity="0.6" />
+    <circle cx="50" cy="200" r="30" stroke-dasharray="4,4" />
+    <circle cx="350" cy="200" r="30" stroke-dasharray="4,4" />
+  </g>
+
+  <!-- Glowing Outer Halo -->
+  <circle cx="200" cy="190" r="135" fill="none" stroke="url(#cyberGlow)" stroke-width="3" filter="url(#glowFilter)" stroke-opacity="0.7" />
+  <circle cx="200" cy="190" r="130" fill="#090d16" stroke="#1e293b" stroke-width="2" />
+
+  <!-- Developer Silhouette / Character -->
+  <!-- Shoulders & Coat -->
+  <path d="M 100 320 C 100 260, 140 240, 200 240 C 260 240, 300 260, 300 320 Z" fill="url(#suitGrad)" stroke="#334155" stroke-width="2" />
+  
+  <!-- Shirt & Tie/Collar Accent -->
+  <polygon points="175,240 200,285 225,240" fill="#0f172a" />
+  <polygon points="190,240 200,295 210,240" fill="url(#cyberGlow)" />
+
+  <!-- Head / Face -->
+  <ellipse cx="200" cy="175" rx="55" ry="62" fill="#fed7aa" />
+  
+  <!-- Hair (Clean Modern Style) -->
+  <path d="M 140 165 C 140 120, 160 100, 200 100 C 240 100, 260 120, 260 165 C 245 130, 220 125, 200 125 C 170 125, 150 140, 140 165 Z" fill="#1e293b" />
+  
+  <!-- Modern Glasses with Cyber Reflection -->
+  <rect x="155" y="160" width="38" height="24" rx="6" fill="#0f172a" fill-opacity="0.85" stroke="#38bdf8" stroke-width="2.5" />
+  <rect x="207" y="160" width="38" height="24" rx="6" fill="#0f172a" fill-opacity="0.85" stroke="#38bdf8" stroke-width="2.5" />
+  <line x1="193" y1="172" x2="207" y2="172" stroke="#38bdf8" stroke-width="2.5" />
+  <!-- Glass Glint -->
+  <line x1="160" y1="178" x2="175" y2="164" stroke="#ffffff" stroke-width="1.5" stroke-opacity="0.8" />
+  <line x1="212" y1="178" x2="227" y2="164" stroke="#ffffff" stroke-width="1.5" stroke-opacity="0.8" />
+
+  <!-- Confident Smile -->
+  <path d="M 185 208 Q 200 220 215 208" fill="none" stroke="#9a3412" stroke-width="2.5" stroke-linecap="round" />
+
+  <!-- Tech Badges Overlaid -->
+  <!-- .NET / C# Badge (Left) -->
+  <g transform="translate(60, 245)">
+    <rect width="68" height="28" rx="14" fill="#0f172a" stroke="#818cf8" stroke-width="1.5" />
+    <text x="34" y="18" fill="#c7d2fe" font-family="'Segoe UI', sans-serif" font-weight="bold" font-size="12" text-anchor="middle">.NET / C#</text>
+  </g>
+
+  <!-- Python Badge (Right) -->
+  <g transform="translate(272, 245)">
+    <rect width="68" height="28" rx="14" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5" />
+    <text x="34" y="18" fill="#bae6fd" font-family="'Segoe UI', sans-serif" font-weight="bold" font-size="12" text-anchor="middle">Python</text>
+  </g>
+
+  <!-- SQL Server Badge (Center Bottom) -->
+  <g transform="translate(145, 335)">
+    <rect width="110" height="30" rx="15" fill="#090d16" stroke="#10b981" stroke-width="1.5" />
+    <text x="55" y="19" fill="#a7f3d0" font-family="'Segoe UI', sans-serif" font-weight="bold" font-size="12" text-anchor="middle">SQL SERVER</text>
+  </g>
+
+  <!-- Initials Monogram (Top Right) -->
+  <g transform="translate(320, 25)">
+    <circle cx="20" cy="20" r="18" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5" />
+    <text x="20" y="25" fill="#38bdf8" font-family="'Segoe UI', sans-serif" font-weight="900" font-size="14" text-anchor="middle">DP</text>
+  </g>
+</svg>

@@ -1,0 +1,30 @@
+{
+  "app_name": "Boost & RAM Free Software",
+  "version": "1.2.0",
+  "auto_boost_enabled": true,
+  "ram_threshold_percent": 75,
+  "cooldown_seconds": 60,
+  "poll_interval_seconds": 3,
+  "run_on_startup": false,
+  "minimize_to_tray_on_close": true,
+  "deep_cleanup": {
+    "clean_user_temp": true,
+    "clean_windows_temp": true,
+    "clean_prefetch": true,
+    "clean_thumbnails": true,
+    "clean_crash_dumps": true,
+    "clean_windows_update": false
+  },
+  "process_whitelist": [
+    "System",
+    "Registry",
+    "smss.exe",
+    "csrss.exe",
+    "wininit.exe",
+    "services.exe",
+    "lsass.exe",
+    "svchost.exe",
+    "dwm.exe",
+    "fontdrvhost.exe"
+  ]
+}
