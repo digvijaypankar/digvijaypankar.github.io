@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Resume - Digvijay Satappa Pankar | Software Developer</title>
+  <title>Resume - Digvijay Satappa Pankar | Full-Stack Software Developer</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
@@ -28,7 +28,7 @@
     }
 
     .resume-container {
-      max-width: 850px;
+      max-width: 860px;
       margin: 0 auto;
       background: #ffffff;
       padding: 3rem;
@@ -64,6 +64,8 @@
     }
 
     .btn:hover { background: #0369a1; }
+    .btn-pdf { background: #059669; }
+    .btn-pdf:hover { background: #047857; }
     .btn-back { background: #475569; }
     .btn-back:hover { background: #334155; }
 
@@ -130,7 +132,7 @@
     /* Skills Grid */
     .skills-grid {
       display: grid;
-      grid-template-columns: 140px 1fr;
+      grid-template-columns: 170px 1fr;
       gap: 0.5rem 1rem;
       font-size: 0.9rem;
     }
@@ -182,19 +184,20 @@
 </head>
 <body>
   <div class="resume-actions">
-    <button class="btn" onclick="window.print()"><i class="fa-solid fa-print"></i> Print / Save as PDF</button>
-    <a href="../index.html" class="btn btn-back"><i class="fa-solid fa-arrow-left"></i> Back to Portfolio</a>
+    <a href="Digvijay_Pankar_Resume.pdf" download="Digvijay_Pankar_Resume.pdf" class="btn btn-pdf"><i class="fa-solid fa-file-pdf"></i> Download PDF</a>
+    <button class="btn" onclick="window.print()"><i class="fa-solid fa-print"></i> Print</button>
+    <a href="../index.html" class="btn btn-back"><i class="fa-solid fa-arrow-left"></i> Portfolio</a>
   </div>
 
   <div class="resume-container">
     <header class="header">
       <h1 class="name">Digvijay Satappa Pankar</h1>
-      <h2 class="title">Software Developer &amp; Windows Systems Engineer</h2>
+      <h2 class="title">Full-Stack Software Developer &amp; Windows Systems Engineer</h2>
       <div class="contact-bar">
         <div class="contact-item"><i class="fa-solid fa-location-dot"></i> Kolhapur, Maharashtra, India</div>
         <div class="contact-item"><i class="fa-solid fa-phone"></i> +91 9922193414</div>
         <div class="contact-item"><i class="fa-solid fa-envelope"></i> <a href="mailto:digvijaypankar73@gmail.com">digvijaypankar73@gmail.com</a></div>
-        <div class="contact-item"><i class="fa-brands fa-github"></i> <a href="https://github.com/digvijay7474" target="_blank">github.com/digvijay7474</a></div>
+        <div class="contact-item"><i class="fa-brands fa-github"></i> <a href="https://github.com/digvijaypankar" target="_blank">github.com/digvijaypankar</a></div>
       </div>
     </header>
 
@@ -202,7 +205,7 @@
     <section class="section">
       <h3 class="section-title"><i class="fa-solid fa-user"></i> Professional Summary</h3>
       <p>
-        Results-oriented Software Developer with 2+ years of professional experience at Compserv Consultants Pvt. Ltd. delivering enterprise ERP platforms, high-throughput MS SQL Server databases, and native Windows desktop tools. Adept at deep query tuning, authoring robust stored procedures, and creating complex Crystal Reports. Deep passion for low-level Windows systems programming (Ctypes, Win32, psapi), standalone PyInstaller packaging, and cryptographic licensing algorithms.
+        Results-driven Full-Stack Software Developer with 2+ years of enterprise engineering experience at Compserv Consultants Pvt. Ltd. Specialized in designing and maintaining critical enterprise ERP modules (Inward, Outward, Scrap Management, WIP Foundry &amp; Machine Shop, and Finance), fine-tuning complex MS SQL Server (2008 R2 / 2017) stored procedures, and creating automated Crystal Reports. Passionate low-level Windows systems engineer proficient with Win32 APIs, ctypes, psapi, single-instance mutexes, and hardware-locked HMAC-SHA256 licensing architectures.
       </p>
     </section>
 
@@ -210,20 +213,17 @@
     <section class="section">
       <h3 class="section-title"><i class="fa-solid fa-screwdriver-wrench"></i> Technical Competencies</h3>
       <div class="skills-grid">
-        <div class="skill-cat">Backend &amp; ERP:</div>
-        <div class="skill-items">C#, .NET Core, .NET Framework, ASP.NET MVC, VB.NET, ADO.NET, RESTful Web APIs</div>
+        <div class="skill-cat">Enterprise &amp; Backend:</div>
+        <div class="skill-items">VB.NET, C#, ASP.NET (.NET Framework 3.5/4.x &amp; .NET Core), MVC, ADO.NET, RESTful WebMethods/APIs, Google Drive/Docs OAuth 2.0</div>
 
-        <div class="skill-cat">Databases:</div>
-        <div class="skill-items">MS SQL Server, Query Optimization, Stored Procedures, Indexes, Triggers, Crystal Reports, SQLite</div>
+        <div class="skill-cat">Databases &amp; Reporting:</div>
+        <div class="skill-items">MS SQL Server (2008 R2 / 2017), T-SQL Query Optimization, Stored Procedures, CTEs, Indexing, Crystal Reports, SQLite3</div>
 
         <div class="skill-cat">Desktop &amp; Systems:</div>
-        <div class="skill-items">Python 3.x, Windows ctypes (psapi, advapi32, kernel32), PyInstaller (.exe), CustomTkinter, pystray</div>
+        <div class="skill-items">Python 3.x (32-bit &amp; 64-bit), Win32 API, ctypes, psapi, win32print, CustomTkinter, pystray, PyInstaller (.EXE)</div>
 
-        <div class="skill-cat">Web &amp; Frontend:</div>
-        <div class="skill-items">Flask, Angular, HTML5, CSS3, JavaScript (ES6+), JSON, Bootstrap</div>
-
-        <div class="skill-cat">Hardware &amp; Tools:</div>
-        <div class="skill-items">OpenCV (cv2), Arduino (C/C++), Git, GitHub, Visual Studio, VS Code, Postman</div>
+        <div class="skill-cat">Frontend &amp; Tools:</div>
+        <div class="skill-items">Angular, JavaScript (ES6+), Ext.NET / ExtJS, HTML5, CSS3, Flask, OpenCV (cv2), Git, GitHub, VS / VS Code</div>
       </div>
     </section>
 
@@ -233,7 +233,7 @@
       <div class="job">
         <div class="job-header">
           <div>
-            <span class="job-title">Software Developer</span> – 
+            <span class="job-title">Full-Stack Software Developer</span> – 
             <span class="job-company">Compserv Consultants Private Limited</span>
           </div>
           <span class="job-date">January 2024 – Present</span>
@@ -242,10 +242,11 @@
           <i class="fa-solid fa-building"></i> Enterprise IT Solutions &amp; ERP Consulting | Kolhapur, Maharashtra
         </div>
         <ul class="job-bullets">
-          <li>Architected, developed, and deployed high-performance ERP business modules utilizing C#, .NET Core, ASP.NET MVC, and ADO.NET for manufacturing and retail clients.</li>
-          <li>Engineered complex SQL Server stored procedures, views, and indexes; conducted comprehensive query optimization that slashed report generation times by up to 60%.</li>
-          <li>Designed and formatted multi-page operational and compliance Crystal Reports directly integrated with desktop ERP suites.</li>
-          <li>Collaborated closely with cross-functional stakeholders to deliver secure, transactional data workflows and audit logging.</li>
+          <li>Architected and developed core enterprise ERP web modules including Inward (Raw Materials/Components), Outward (Dispatch/Gatepass), Scrap Management, WIP Foundry &amp; Machine Shop Operations, and Financial Accounting.</li>
+          <li>Engineered complex SQL Server stored procedures, Common Table Expressions (CTEs), and indexes; optimized execution plans, slashing batch report query response times by up to 60%.</li>
+          <li>Designed and formatted multi-page operational, tax audit, and inventory compliance Crystal Reports directly integrated with ERP web applications.</li>
+          <li>Integrated Google Drive and Google Docs OAuth 2.0 RESTful APIs within the ERP system to automate cloud document archiving.</li>
+          <li>Developed standalone Python desktop tools utilizing native Win32 APIs for label printing, system synchronization, and automated delta backups.</li>
         </ul>
       </div>
     </section>
@@ -257,40 +258,40 @@
       <div class="project-item">
         <div class="project-header">
           <span>Boost &amp; RAM Free Software (Windows Optimizer)</span>
-          <span style="font-size: 0.82rem; font-weight: 500; color: var(--primary);">Python, ctypes, psapi, CustomTkinter</span>
+          <span style="font-size: 0.82rem; font-weight: 500; color: var(--primary);">Python, ctypes, psapi, win32event, CustomTkinter</span>
         </div>
         <p class="project-desc">
-          Windows RAM optimizer reclaiming memory via native <code>psapi.EmptyWorkingSet</code> and standby list purge (<code>ntdll.NtSetSystemInformation</code>). Auto-boost triggers at >75% RAM with 60s cooldown, deep temp cleanup, and system tray support.
+          Windows RAM optimizer reclaiming memory via native <code>psapi.EmptyWorkingSet</code>, single-instance mutex enforcement, and Standby RAM purge (<code>NtSetSystemInformation</code>). Auto-boost triggers at >75% RAM with 60s cooldown, deep temp cleanup, and system tray support.
         </p>
       </div>
 
       <div class="project-item">
         <div class="project-header">
           <span>AutoBackup Copier &amp; Central License Hub</span>
-          <span style="font-size: 0.82rem; font-weight: 500; color: var(--primary);">Python, Flask, SQLite, HMAC-SHA256</span>
+          <span style="font-size: 0.82rem; font-weight: 500; color: var(--primary);">Python, Flask, SQLite, HMAC-SHA256, PythonAnywhere</span>
         </div>
         <p class="project-desc">
-          Delta backup client with 24-hr scheduling and file filtering paired with an online Flask licensing portal enforcing hardware-locked HMAC-SHA256 licenses, remote killswitches, and automated bank SMS payment verification for UPI.
+          Automated delta backup client supporting multiple folder pairs, locked-file retries, and SHA-256 validation. Paired with a Flask licensing hub enforcing hardware-locked HMAC-SHA256 licenses, remote killswitches, and automated bank SMS payment verification for UPI.
         </p>
       </div>
 
       <div class="project-item">
         <div class="project-header">
           <span>Date Changer Utility</span>
-          <span style="font-size: 0.82rem; font-weight: 500; color: var(--primary);">Python, kernel32.SetFileTime, Tkinter</span>
+          <span style="font-size: 0.82rem; font-weight: 500; color: var(--primary);">Python, pywin32, win32file, CustomTkinter</span>
         </div>
         <p class="project-desc">
-          Windows desktop utility to view and modify file/folder Created, Modified, and Accessed timestamps using native Win32 APIs with presets and an explicitly guarded system clock adjustment mode.
+          Windows desktop utility to view and modify file/folder Created, Modified, and Accessed timestamps using Win32 <code>SetFileTime</code> with read-only bypass and a guarded system clock adjustment mode.
         </p>
       </div>
 
       <div class="project-item">
         <div class="project-header">
           <span>Sticker Printing Software</span>
-          <span style="font-size: 0.82rem; font-weight: 500; color: var(--primary);">Python, MS SQL (pyodbc), Excel, win32print</span>
+          <span style="font-size: 0.82rem; font-weight: 500; color: var(--primary);">Python, MS SQL (pyodbc), pandas, win32print</span>
         </div>
         <p class="project-desc">
-          Desktop utility to generate and print industrial box labels with Code128 barcodes, item codes, item names, and invoice numbers directly from SQL Server or Excel.
+          Industrial box label desktop utility generating Code128 barcodes, item codes, item names, and box quantities directly from SQL Server stored procedures or Excel workbooks with direct GDI spooling.
         </p>
       </div>
     </section>

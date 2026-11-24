@@ -1,6 +1,6 @@
 """
 AutoBackup Copier - Hardware-Locked License Client
-HWID Generation, HMAC-SHA256 Validation, Remote Killswitch & Telemetry
+Deterministic HWID, HMAC-SHA256 Validation, 72-Hour Encrypted Offline Grace & Remote Killswitch
 Author: Digvijay Satappa Pankar
 """
 
@@ -8,7 +8,7 @@ import os
 import sys
 import json
 import time
-import uuid
+import base64
 import hmac
 import hashlib
 import platform
@@ -16,85 +16,109 @@ import subprocess
 import requests
 from datetime import datetime, timedelta
 
-CACHE_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "license_cache.json")
+CACHE_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "license_grace.token")
 
 def get_machine_hwid() -> str:
     """
-    Generates a unique, persistent hardware fingerprint (HWID)
-    combining BIOS UUID, Motherboard Serial Number, and MAC address.
+    Generates a deterministic hardware fingerprint (HWID) combining:
+    1. Motherboard UUID
+    2. Processor / CPU ID
+    3. Windows System Volume Serial Number
     """
-    raw_components = []
+    components = []
 
-    # 1. BIOS UUID via PowerShell / wmic
+    # 1. Motherboard UUID via PowerShell / CIM
     try:
         cmd = 'powershell -NoProfile -Command "(Get-CimInstance -ClassName Win32_ComputerSystemProduct).UUID"'
         out = subprocess.check_output(cmd, shell=True, text=True, stderr=subprocess.DEVNULL).strip()
-        if out and len(out) > 8:
-            raw_components.append(out)
+        if out and len(out) > 6:
+            components.append(out)
     except Exception:
         pass
 
-    # 2. Motherboard Serial via PowerShell
+    # 2. CPU Processor ID via PowerShell
     try:
-        cmd = 'powershell -NoProfile -Command "(Get-CimInstance -ClassName Win32_BaseBoard).SerialNumber"'
+        cmd = 'powershell -NoProfile -Command "(Get-CimInstance -ClassName Win32_Processor).ProcessorId"'
         out = subprocess.check_output(cmd, shell=True, text=True, stderr=subprocess.DEVNULL).strip()
         if out:
-            raw_components.append(out)
+            components.append(out)
     except Exception:
         pass
 
-    # 3. Primary MAC Address
+    # 3. System Volume Serial Number
     try:
-        mac = ':'.join(['{:02x}'.format((uuid.getnode() >> ele) & 0xff) for ele in range(0, 8*6, 8)][::-1])
-        raw_components.append(mac)
+        cmd = 'powershell -NoProfile -Command "(Get-Volume -DriveLetter C).SerialNumber"'
+        out = subprocess.check_output(cmd, shell=True, text=True, stderr=subprocess.DEVNULL).strip()
+        if out:
+            components.append(out)
     except Exception:
         pass
 
-    # 4. OS Node Name fallback
-    raw_components.append(platform.node())
+    # Fallback to Machine Node Name if hardware WMI unavailable
+    if not components:
+        components.append(platform.node())
 
-    combined_string = "|".join(raw_components)
-    hwid = hashlib.sha256(combined_string.encode('utf-8')).hexdigest()[:32].upper()
-    return f"HWID-{hwid[:8]}-{hwid[8:16]}-{hwid[16:24]}-{hwid[24:32]}"
+    raw_fingerprint = "|".join(components)
+    hwid_hash = hashlib.sha256(raw_fingerprint.encode('utf-8')).hexdigest().upper()
+    return f"HWID-{hwid_hash[:8]}-{hwid_hash[8:16]}-{hwid_hash[16:24]}-{hwid_hash[24:32]}"
 
-def compute_hmac(key: str, message: str) -> str:
+def compute_hmac(seed: str, payload_str: str) -> str:
     """Generates an HMAC-SHA256 signature for data tampering detection."""
-    return hmac.new(key.encode('utf-8'), message.encode('utf-8'), hashlib.sha256).hexdigest()
+    return hmac.new(seed.encode('utf-8'), payload_str.encode('utf-8'), hashlib.sha256).hexdigest()
+
+def simple_encrypt_token(raw_json: str, seed: str) -> str:
+    """Obfuscates the offline grace token on disk with seed-based XOR & base64."""
+    key = hashlib.sha256(seed.encode('utf-8')).digest()
+    raw_bytes = raw_json.encode('utf-8')
+    xored = bytes(b ^ key[i % len(key)] for i, b in enumerate(raw_bytes))
+    return base64.b64encode(xored).decode('utf-8')
+
+def simple_decrypt_token(cipher_b64: str, seed: str) -> str:
+    """De-obfuscates the offline grace token from disk."""
+    key = hashlib.sha256(seed.encode('utf-8')).digest()
+    raw_bytes = base64.b64decode(cipher_b64.encode('utf-8'))
+    xored = bytes(b ^ key[i % len(key)] for i, b in enumerate(raw_bytes))
+    return xored.decode('utf-8')
 
 class LicenseManager:
-    def __init__(self, server_url: str, license_key: str, client_seed: str, offline_grace_days: int = 7):
+    def __init__(self, server_url: str, license_key: str, client_seed: str, offline_grace_hours: int = 72):
         self.server_url = server_url.rstrip("/")
         self.license_key = license_key.strip()
         self.client_seed = client_seed
-        self.offline_grace_days = offline_grace_days
+        self.offline_grace_hours = offline_grace_hours
         self.hwid = get_machine_hwid()
         self.is_licensed = False
         self.license_info = {}
         self.killswitch_active = False
 
-    def get_cached_license(self) -> dict:
+    def load_grace_token(self) -> dict:
         if os.path.exists(CACHE_FILE):
             try:
                 with open(CACHE_FILE, "r", encoding="utf-8") as f:
-                    return json.load(f)
+                    cipher_text = f.read().strip()
+                raw_json = simple_decrypt_token(cipher_text, self.client_seed)
+                return json.loads(raw_json)
             except Exception:
                 pass
         return {}
 
-    def save_cached_license(self, data: dict):
+    def save_grace_token(self, token_data: dict):
         try:
+            raw_json = json.dumps(token_data, indent=2)
+            cipher_text = simple_encrypt_token(raw_json, self.client_seed)
             with open(CACHE_FILE, "w", encoding="utf-8") as f:
-                json.dump(data, f, indent=2)
+                f.write(cipher_text)
         except Exception:
             pass
 
     def verify_license(self) -> tuple:
         """
-        Attempts online verification with the Central License Hub.
-        Falls back to local cryptographic offline cache if server is unreachable.
+        1. Attempts online verification with Central License Hub.
+        2. Checks remote killswitch status and seat allocation.
+        3. If online server is unreachable, falls back to 72-hour encrypted local grace token.
         Returns: (is_valid: bool, status_message: str)
         """
-        # Step 1: Attempt Online Verification
+        # Step 1: Online Heartbeat Verification
         try:
             url = f"{self.server_url}/api/license/heartbeat"
             payload = {
@@ -108,72 +132,74 @@ class LicenseManager:
             if resp.status_code == 200:
                 data = resp.json()
                 if data.get("status") == "success" and data.get("is_valid"):
-                    # Check killswitch
                     if data.get("killswitch_active", False):
                         self.is_licensed = False
                         self.killswitch_active = True
-                        return False, "License revoked by remote administrator killswitch."
+                        return False, "License revoked remotely by administrator killswitch."
 
                     self.is_licensed = True
                     self.killswitch_active = False
                     self.license_info = data.get("license", {})
 
-                    # Cache signed token locally
-                    cache_payload = {
+                    # Cache signed grace token locally
+                    grace_token = {
                         "hwid": self.hwid,
                         "license_key": self.license_key,
                         "customer_name": self.license_info.get("customer_name", "Enterprise User"),
                         "expires_at": self.license_info.get("expires_at", "2099-12-31"),
-                        "last_verified": datetime.utcnow().isoformat(),
+                        "last_online_sync": datetime.utcnow().isoformat(),
                         "seats": self.license_info.get("seats", 1)
                     }
-                    token_str = f"{cache_payload['hwid']}|{cache_payload['license_key']}|{cache_payload['expires_at']}"
-                    cache_payload["hmac"] = compute_hmac(self.client_seed, token_str)
-                    self.save_cached_license(cache_payload)
+                    token_str = f"{grace_token['hwid']}|{grace_token['license_key']}|{grace_token['expires_at']}"
+                    grace_token["signature"] = compute_hmac(self.client_seed, token_str)
+                    self.save_grace_token(grace_token)
 
-                    return True, f"Online Active - Licensed to {cache_payload['customer_name']} (Seats: {cache_payload['seats']})"
+                    return True, f"Online Active - Licensed to {grace_token['customer_name']} (Seats: {grace_token['seats']})"
                 else:
                     self.is_licensed = False
-                    msg = data.get("message", "License is invalid or expired.")
+                    msg = data.get("message", "License is invalid or seat limit reached.")
                     return False, f"License Rejected: {msg}"
         except Exception:
-            pass # Network down or server offline, fall back to offline cache
+            pass # Network offline or server unreachable; check grace token
 
-        # Step 2: Offline Cryptographic Token Validation
-        cached = self.get_cached_license()
+        # Step 2: Encrypted Offline 72-Hour Grace Token Validation
+        cached = self.load_grace_token()
         if cached and cached.get("hwid") == self.hwid and cached.get("license_key") == self.license_key:
             token_str = f"{cached.get('hwid')}|{cached.get('license_key')}|{cached.get('expires_at')}"
-            expected_hmac = compute_hmac(self.client_seed, token_str)
+            expected_sig = compute_hmac(self.client_seed, token_str)
 
-            if cached.get("hmac") == expected_hmac:
-                # Check expiration
+            if cached.get("signature") == expected_sig:
+                # Check absolute expiration date
                 try:
-                    exp_date = datetime.fromisoformat(cached.get("expires_at"))
+                    exp_date = datetime.fromisoformat(cached.get("expires_at").replace("Z", ""))
                     if datetime.utcnow() > exp_date:
                         self.is_licensed = False
                         return False, "License expired."
                 except Exception:
                     pass
 
-                # Check offline grace window
+                # Check 72-hour offline grace window
                 try:
-                    last_v = datetime.fromisoformat(cached.get("last_verified"))
-                    if datetime.utcnow() - last_v > timedelta(days=self.offline_grace_days):
+                    last_sync = datetime.fromisoformat(cached.get("last_online_sync"))
+                    elapsed_hours = (datetime.utcnow() - last_sync).total_seconds() / 3600.0
+                    remaining_hours = max(0.0, self.offline_grace_hours - elapsed_hours)
+
+                    if elapsed_hours > self.offline_grace_hours:
                         self.is_licensed = False
-                        return False, f"Offline grace period ({self.offline_grace_days} days) exceeded. Connect to internet to re-verify."
+                        return False, f"Offline grace limit ({self.offline_grace_hours}h) exceeded. Internet connection required to re-verify."
                 except Exception:
-                    pass
+                    remaining_hours = 0.0
 
                 self.is_licensed = True
                 self.license_info = cached
-                return True, f"Offline Mode (Grace Active) - Licensed to {cached.get('customer_name', 'Verified User')}"
+                return True, f"Offline Grace Active ({remaining_hours:.1f}h remaining) - Licensed to {cached.get('customer_name')}"
 
         self.is_licensed = False
-        return False, "Unlicensed. Please activate a valid key."
+        return False, "Unlicensed: Connect to internet or activate valid key."
 
 if __name__ == "__main__":
     hwid = get_machine_hwid()
     print(f"Machine HWID: {hwid}")
-    lm = LicenseManager("https://digvijay7474.pythonanywhere.com", "DEMO-ENTP-2026-ABCD-EFGH", "CP_SEC_SEED_2026_DELTA_BACKUP_KEY")
+    lm = LicenseManager("https://digvijaypankar.pythonanywhere.com", "ENTP-9401-2026-ABCD-EFGH", "CP_SEC_SEED_2026_DELTA_BACKUP_KEY")
     valid, msg = lm.verify_license()
-    print(f"License Status: {valid} | Message: {msg}")
+    print(f"Status: {valid} | Details: {msg}")

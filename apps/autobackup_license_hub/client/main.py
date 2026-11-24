@@ -1,6 +1,6 @@
 """
 AutoBackup Copier - Main Client GUI
-Desktop Delta Backup Automation with Hardware-Locked Licensing
+Multi-Folder Delta Backup Automation with Hardware-Locked Licensing
 Author: Digvijay Satappa Pankar
 """
 
@@ -10,7 +10,7 @@ import json
 import time
 import threading
 from datetime import datetime
-from tkinter import filedialog, messagebox
+from tkinter import filedialog, messagebox, ttk
 
 try:
     import customtkinter as ctk
@@ -29,21 +29,34 @@ CONFIG_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "config.j
 def load_config() -> dict:
     default_config = {
         "backup_settings": {
-            "source_directory": "C:\\BackupSource",
-            "destination_directory": "D:\\Backups\\AutoCopier",
+            "folder_pairs": [
+                {
+                    "name": "ERP Financial Documents",
+                    "source": "C:\\ERP_Data\\Documents",
+                    "destination": "D:\\Backups\\ERP_Docs",
+                    "enabled": True
+                },
+                {
+                    "name": "MS SQL Database Dumps",
+                    "source": "C:\\SQL_Backups",
+                    "destination": "D:\\Backups\\SQL_Dumps",
+                    "enabled": True
+                }
+            ],
             "backup_interval_hours": 24,
             "auto_backup_enabled": True,
+            "verify_sha256": False,
             "retry_attempts_on_locked": 3,
             "retry_delay_seconds": 2,
-            "included_extensions": [],
-            "excluded_extensions": [".tmp", ".bak", ".log"],
+            "included_extensions": [".bak", ".dmp", ".sql", ".pdf", ".xlsx", ".docx", ".zip"],
+            "excluded_extensions": [".tmp", ".crdownload"],
             "excluded_directories": [".git", "node_modules", "temp", "tmp"]
         },
         "licensing": {
-            "server_url": "https://digvijay7474.pythonanywhere.com",
-            "license_key": "DEMO-ENTP-2026-ABCD-EFGH",
+            "server_url": "https://digvijaypankar.pythonanywhere.com",
+            "license_key": "ENTP-9401-2026-ABCD-EFGH",
             "client_seed": "CP_SEC_SEED_2026_DELTA_BACKUP_KEY",
-            "offline_grace_days": 7
+            "offline_grace_hours": 72
         }
     }
     if os.path.exists(CONFIG_FILE):
@@ -69,16 +82,16 @@ class AutoBackupApp(ctk.CTk if CTK_AVAILABLE else ctk.Tk):
 
         self.config_data = load_config()
         self.title("AutoBackup Copier & License Client - Digvijay Pankar")
-        self.geometry("860x700")
-        self.minsize(800, 640)
+        self.geometry("900x740")
+        self.minsize(840, 660)
 
         # Licensing Engine
         lic_cfg = self.config_data.get("licensing", {})
         self.license_manager = LicenseManager(
-            server_url=lic_cfg.get("server_url", "https://digvijay7474.pythonanywhere.com"),
+            server_url=lic_cfg.get("server_url", "https://digvijaypankar.pythonanywhere.com"),
             license_key=lic_cfg.get("license_key", ""),
             client_seed=lic_cfg.get("client_seed", "CP_SEC_SEED_2026_DELTA_BACKUP_KEY"),
-            offline_grace_days=lic_cfg.get("offline_grace_days", 7)
+            offline_grace_hours=lic_cfg.get("offline_grace_hours", 72)
         )
 
         # Backup Engine
@@ -102,11 +115,11 @@ class AutoBackupApp(ctk.CTk if CTK_AVAILABLE else ctk.Tk):
             self.log_textbox.configure(state="disabled")
         self.after(0, _append)
 
-    def update_progress(self, current: int, total: int):
+    def update_progress(self, current: int, total: int, pair_name: str):
         def _prog():
             pct = (current / total) if total > 0 else 0
             self.progress_bar.set(pct)
-            self.progress_lbl.configure(text=f"Processed: {current} / {total} files ({int(pct*100)}%)")
+            self.progress_lbl.configure(text=f"[{pair_name}] {current}/{total} files ({int(pct*100)}%)")
         self.after(0, _prog)
 
     def setup_ui(self):
@@ -119,7 +132,7 @@ class AutoBackupApp(ctk.CTk if CTK_AVAILABLE else ctk.Tk):
 
         title_lbl = ctk.CTkLabel(
             header,
-            text="AutoBackup Copier (24-Hr Delta Engine)",
+            text="AutoBackup Copier (Multi-Folder Delta Engine)",
             font=ctk.CTkFont(size=18, weight="bold"),
             text_color="#38bdf8"
         )
@@ -145,7 +158,7 @@ class AutoBackupApp(ctk.CTk if CTK_AVAILABLE else ctk.Tk):
             lic_box,
             placeholder_text="Enter License Key",
             font=ctk.CTkFont(family="Consolas", size=11),
-            width=220
+            width=240
         )
         self.key_entry.insert(0, self.config_data.get("licensing", {}).get("license_key", ""))
         self.key_entry.pack(side="left", padx=8, pady=8)
@@ -160,34 +173,50 @@ class AutoBackupApp(ctk.CTk if CTK_AVAILABLE else ctk.Tk):
         )
         verify_btn.pack(side="left", padx=4, pady=8)
 
-        # 3. Directory Configuration Card
-        dir_frame = ctk.CTkFrame(self, corner_radius=12, fg_color="#1e293b")
-        dir_frame.grid(row=2, column=0, padx=16, pady=6, sticky="ew")
-        dir_frame.grid_columnconfigure(1, weight=1)
+        # 3. Multi-Folder Backup Pairs List Frame
+        pairs_card = ctk.CTkFrame(self, corner_radius=12, fg_color="#1e293b")
+        pairs_card.grid(row=2, column=0, padx=16, pady=6, sticky="ew")
 
-        b_cfg = self.config_data.get("backup_settings", {})
+        top_pairs = ctk.CTkFrame(pairs_card, fg_color="transparent")
+        top_pairs.pack(fill="x", padx=14, pady=(10, 4))
 
-        # Source
-        ctk.CTkLabel(dir_frame, text="Source Folder:", font=ctk.CTkFont(size=13, weight="bold")).grid(row=0, column=0, padx=16, pady=10, sticky="w")
-        self.src_entry = ctk.CTkEntry(dir_frame, font=ctk.CTkFont(size=12))
-        self.src_entry.insert(0, b_cfg.get("source_directory", "C:\\BackupSource"))
-        self.src_entry.grid(row=0, column=1, padx=8, pady=10, sticky="ew")
-        ctk.CTkButton(dir_frame, text="Browse", width=80, command=self.browse_src).grid(row=0, column=2, padx=16, pady=10)
+        ctk.CTkLabel(top_pairs, text="Configured Backup Pairs:", font=ctk.CTkFont(size=13, weight="bold")).pack(side="left")
 
-        # Destination
-        ctk.CTkLabel(dir_frame, text="Destination Folder:", font=ctk.CTkFont(size=13, weight="bold")).grid(row=1, column=0, padx=16, pady=10, sticky="w")
-        self.dst_entry = ctk.CTkEntry(dir_frame, font=ctk.CTkFont(size=12))
-        self.dst_entry.insert(0, b_cfg.get("destination_directory", "D:\\Backups\\AutoCopier"))
-        self.dst_entry.grid(row=1, column=1, padx=8, pady=10, sticky="ew")
-        ctk.CTkButton(dir_frame, text="Browse", width=80, command=self.browse_dst).grid(row=1, column=2, padx=16, pady=10)
+        ctk.CTkButton(
+            top_pairs,
+            text="+ Add Folder Pair",
+            font=ctk.CTkFont(size=11, weight="bold"),
+            fg_color="#059669",
+            width=130,
+            command=self.add_new_folder_pair
+        ).pack(side="right")
 
-        # 4. Actions & Progress Bar
+        # Treeview for folder pairs
+        pair_table_frame = ctk.CTkFrame(pairs_card, fg_color="#0b1120")
+        pair_table_frame.pack(fill="x", padx=14, pady=(4, 12))
+
+        columns = ("Name", "Source", "Destination", "Status")
+        self.pair_tree = ttk.Treeview(pair_table_frame, columns=columns, show="headings", height=4)
+        self.pair_tree.heading("Name", text="Pair Name")
+        self.pair_tree.heading("Source", text="Source Path")
+        self.pair_tree.heading("Destination", text="Backup Destination")
+        self.pair_tree.heading("Status", text="Status")
+
+        self.pair_tree.column("Name", width=160)
+        self.pair_tree.column("Source", width=260)
+        self.pair_tree.column("Destination", width=260)
+        self.pair_tree.column("Status", width=80)
+        self.pair_tree.pack(fill="x", padx=2, pady=2)
+
+        self.refresh_pairs_table()
+
+        # 4. Action & Progress Bar
         action_frame = ctk.CTkFrame(self, corner_radius=12, fg_color="#111827")
         action_frame.grid(row=3, column=0, padx=16, pady=6, sticky="ew")
 
         self.backup_btn = ctk.CTkButton(
             action_frame,
-            text="▶ Run Delta Backup Now",
+            text="▶ Run Multi-Folder Delta Backup",
             font=ctk.CTkFont(size=14, weight="bold"),
             fg_color="#10b981",
             hover_color="#059669",
@@ -215,21 +244,37 @@ class AutoBackupApp(ctk.CTk if CTK_AVAILABLE else ctk.Tk):
         self.log_textbox.grid(row=1, column=0, padx=12, pady=(0, 12), sticky="nsew")
         self.log_textbox.configure(state="disabled")
 
-    def browse_src(self):
-        f = filedialog.askdirectory(title="Select Source Folder")
-        if f:
-            self.src_entry.delete(0, "end")
-            self.src_entry.insert(0, f)
-            self.config_data["backup_settings"]["source_directory"] = f
-            save_config(self.config_data)
+    def refresh_pairs_table(self):
+        for row in self.pair_tree.get_children():
+            self.pair_tree.delete(row)
+        for pair in self.config_data.get("backup_settings", {}).get("folder_pairs", []):
+            st = "Active" if pair.get("enabled", True) else "Disabled"
+            self.pair_tree.insert("", "end", values=(
+                pair.get("name", "Pair"),
+                pair.get("source", ""),
+                pair.get("destination", ""),
+                st
+            ))
 
-    def browse_dst(self):
-        f = filedialog.askdirectory(title="Select Destination Folder")
-        if f:
-            self.dst_entry.delete(0, "end")
-            self.dst_entry.insert(0, f)
-            self.config_data["backup_settings"]["destination_directory"] = f
-            save_config(self.config_data)
+    def add_new_folder_pair(self):
+        src = filedialog.askdirectory(title="Select Source Folder to Backup")
+        if not src:
+            return
+        dst = filedialog.askdirectory(title="Select Destination Backup Folder")
+        if not dst:
+            return
+
+        pair_name = os.path.basename(src) or "Custom Backup"
+        new_pair = {
+            "name": pair_name,
+            "source": os.path.abspath(src),
+            "destination": os.path.abspath(dst),
+            "enabled": True
+        }
+        self.config_data["backup_settings"]["folder_pairs"].append(new_pair)
+        save_config(self.config_data)
+        self.refresh_pairs_table()
+        self.log(f"Added backup pair: [{pair_name}] '{src}' → '{dst}'")
 
     def manual_verify_license(self):
         new_key = self.key_entry.get().strip()
@@ -257,17 +302,14 @@ class AutoBackupApp(ctk.CTk if CTK_AVAILABLE else ctk.Tk):
             messagebox.showwarning("Unlicensed", "Valid hardware-locked license required to run delta backups.")
             return
 
-        src = self.src_entry.get().strip()
-        dst = self.dst_entry.get().strip()
-
         self.backup_btn.configure(state="disabled", text="Backing up...")
 
         def worker():
             try:
-                self.backup_engine.execute_backup(src, dst)
+                self.backup_engine.execute_all_pairs()
                 self.last_backup_time = time.time()
             finally:
-                self.after(0, lambda: self.backup_btn.configure(state="normal", text="▶ Run Delta Backup Now"))
+                self.after(0, lambda: self.backup_btn.configure(state="normal", text="▶ Run Multi-Folder Delta Backup"))
 
         threading.Thread(target=worker, daemon=True).start()
 
@@ -275,16 +317,13 @@ class AutoBackupApp(ctk.CTk if CTK_AVAILABLE else ctk.Tk):
         def scheduler():
             while True:
                 time.sleep(30)
-                # Check 24-hr schedule
                 interval_hours = self.config_data.get("backup_settings", {}).get("backup_interval_hours", 24)
                 interval_sec = interval_hours * 3600
                 if self.config_data.get("backup_settings", {}).get("auto_backup_enabled", True):
                     if self.last_backup_time is None or (time.time() - self.last_backup_time) >= interval_sec:
                         if self.license_manager.is_licensed and not self.backup_engine.is_running:
-                            self.log(f"Scheduled 24-Hour Delta Backup Triggered.")
-                            src = self.src_entry.get().strip()
-                            dst = self.dst_entry.get().strip()
-                            self.backup_engine.execute_backup(src, dst)
+                            self.log("Scheduled 24-Hour Delta Backup Cycle Triggered.")
+                            self.backup_engine.execute_all_pairs()
                             self.last_backup_time = time.time()
         threading.Thread(target=scheduler, daemon=True).start()
 

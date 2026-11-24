@@ -25,6 +25,7 @@
     "lsass.exe",
     "svchost.exe",
     "dwm.exe",
-    "fontdrvhost.exe"
+    "fontdrvhost.exe",
+    "sqlservr.exe"
   ]
 }

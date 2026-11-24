@@ -9,8 +9,7 @@
     "barcode_type": "code128",
     "show_company_header": true,
     "show_batch_date": true,
-    "font_title_size": 18,
-    "font_body_size": 14
+    "show_box_count": true
   },
   "sql_server": {
     "server": "localhost\\SQLEXPRESS",
@@ -18,8 +17,16 @@
     "use_windows_auth": true,
     "username": "sa",
     "password": "",
-    "query_or_sp": "EXEC sp_GetPendingDispatchLabels",
-    "is_stored_procedure": true
+    "query_or_sp": "SET NOCOUNT ON; EXEC Sel_GetBoxStickerData @InvoiceNo=?",
+    "sample_invoice_no": "INV-2026-9401"
+  },
+  "excel_column_mapping": {
+    "item_code": "Item Code",
+    "item_name": "Item Name",
+    "invoice_no": "Invoice No",
+    "quantity": "Quantity",
+    "total_boxes": "Total Boxes",
+    "barcode": "Barcode"
   },
   "default_excel_file": "sample_stickers.xlsx"
 }

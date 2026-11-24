@@ -21,10 +21,10 @@ echo Installing/Verifying Dependencies...
 %PYTHON_EXE% -m pip install -r requirements.txt
 
 echo.
-echo Running PyInstaller Build...
+echo Running PyInstaller Standalone Build (--uac-admin --onefile --noconsole)...
 %PYTHON_EXE% -m PyInstaller ^
     --noconfirm ^
-    --onedir ^
+    --onefile ^
     --windowed ^
     --uac-admin ^
     --name "BoostRAMOptimizer" ^
@@ -33,11 +33,14 @@ echo Running PyInstaller Build...
     --hidden-import "pystray" ^
     --hidden-import "PIL" ^
     --hidden-import "customtkinter" ^
+    --hidden-import "win32event" ^
+    --hidden-import "win32api" ^
+    --hidden-import "win32gui" ^
     main.py
 
 echo.
 if %errorlevel% equ 0 (
-    echo [SUCCESS] Build finished! Executable located at: dist\BoostRAMOptimizer\BoostRAMOptimizer.exe
+    echo [SUCCESS] Build finished! Executable located at: dist\BoostRAMOptimizer.exe
 ) else (
     echo [ERROR] Build failed. Review error output above.
 )

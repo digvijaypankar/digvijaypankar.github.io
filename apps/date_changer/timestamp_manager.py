@@ -1,6 +1,7 @@
 """
-Date Changer Utility - Timestamp Manager Engine
-Native Windows FileTime Modification (Created, Modified, Accessed) & Guarded System Clock
+Date Changer Utility - Win32 Timestamp Manager Engine
+Accurate Modification of Created, Modified, and Accessed Timestamps using pywin32
+Includes Temporary Read-Only Attribute Bypass & Guarded System Clock Adjustment
 Author: Digvijay Satappa Pankar
 """
 
@@ -11,21 +12,14 @@ from ctypes import wintypes
 from datetime import datetime, timezone
 from pathlib import Path
 
-# Windows API Constants
-GENERIC_READ = 0x80000000
-GENERIC_WRITE = 0x40000000
-FILE_WRITE_ATTRIBUTES = 0x0100
-FILE_SHARE_READ = 0x00000001
-FILE_SHARE_WRITE = 0x00000002
-FILE_SHARE_DELETE = 0x00000004
-OPEN_EXISTING = 3
-FILE_FLAG_BACKUP_SEMANTICS = 0x02000000  # Crucial: allows opening directories as well as files
-
-class FILETIME(ctypes.Structure):
-    _fields_ = [
-        ("dwLowDateTime", wintypes.DWORD),
-        ("dwHighDateTime", wintypes.DWORD)
-    ]
+# Native pywin32 API
+try:
+    import win32file
+    import win32con
+    import pywintypes
+    PYWIN32_AVAILABLE = True
+except ImportError:
+    PYWIN32_AVAILABLE = False
 
 class SYSTEMTIME(ctypes.Structure):
     _fields_ = [
@@ -39,23 +33,13 @@ class SYSTEMTIME(ctypes.Structure):
         ("wMilliseconds", wintypes.WORD),
     ]
 
-def datetime_to_filetime(dt: datetime) -> FILETIME:
-    """
-    Converts a Python datetime object to a Windows FILETIME structure.
-    FILETIME counts 100-nanosecond intervals since January 1, 1601 UTC.
-    """
-    # Convert to UTC timestamp
-    if dt.tzinfo is None:
-        # Local time to UTC
-        ts = dt.timestamp()
-    else:
-        ts = dt.astimezone(timezone.utc).timestamp()
-
-    # Intervals between 1601-01-01 and 1970-01-01 is 11644473600 seconds
-    intervals = int((ts + 11644473600.0) * 10000000)
-    low = intervals & 0xFFFFFFFF
-    high = (intervals >> 32) & 0xFFFFFFFF
-    return FILETIME(low, high)
+def datetime_to_pywintime(dt: datetime):
+    """Converts a Python datetime to a pywintypes.Time object."""
+    if dt is None:
+        return None
+    # Ensure datetime is timestamp-capable
+    ts = dt.timestamp()
+    return pywintypes.Time(int(ts))
 
 def get_file_timestamps(path: str) -> dict:
     """
@@ -88,58 +72,81 @@ def get_file_timestamps(path: str) -> dict:
 def set_file_timestamps(path: str, created_dt: datetime = None, modified_dt: datetime = None, accessed_dt: datetime = None) -> bool:
     """
     Modifies Created, Modified, and Accessed timestamps for a file or directory
-    using Windows kernel32.SetFileTime.
+    using win32file.CreateFile and win32file.SetFileTime.
+    Temporarily bypasses and restores the read-only file attribute if set.
     """
     if not os.path.exists(path):
         return False
 
-    kernel32 = ctypes.windll.kernel32
+    orig_attrs = None
+    cleared_readonly = False
 
-    # Open handle with FILE_WRITE_ATTRIBUTES and FILE_FLAG_BACKUP_SEMANTICS
-    hFile = kernel32.CreateFileW(
-        path,
-        FILE_WRITE_ATTRIBUTES,
-        FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
-        None,
-        OPEN_EXISTING,
-        FILE_FLAG_BACKUP_SEMANTICS,
-        None
-    )
+    # Check and temporarily remove read-only attribute if present
+    if PYWIN32_AVAILABLE:
+        try:
+            orig_attrs = win32file.GetFileAttributesW(path)
+            if orig_attrs & win32con.FILE_ATTRIBUTE_READONLY:
+                win32file.SetFileAttributesW(path, orig_attrs & ~win32con.FILE_ATTRIBUTE_READONLY)
+                cleared_readonly = True
+        except Exception:
+            pass
 
-    if hFile == -1 or hFile == wintypes.HANDLE(-1).value:
-        # Fallback to os.utime if kernel32 handle fails (only updates accessed & modified)
+    success = False
+
+    if PYWIN32_AVAILABLE:
+        try:
+            # Open handle with FILE_WRITE_ATTRIBUTES and FILE_FLAG_BACKUP_SEMANTICS (works on directories)
+            handle = win32file.CreateFile(
+                path,
+                win32con.FILE_WRITE_ATTRIBUTES,
+                win32con.FILE_SHARE_READ | win32con.FILE_SHARE_WRITE | win32con.FILE_SHARE_DELETE,
+                None,
+                win32con.OPEN_EXISTING,
+                win32con.FILE_FLAG_BACKUP_SEMANTICS,
+                None
+            )
+
+            c_time = datetime_to_pywintime(created_dt)
+            a_time = datetime_to_pywintime(accessed_dt)
+            m_time = datetime_to_pywintime(modified_dt)
+
+            win32file.SetFileTime(handle, c_time, a_time, m_time)
+            handle.Close()
+            success = True
+        except Exception:
+            success = False
+
+    # Fallback to os.utime if pywin32 failed or not present
+    if not success:
         try:
             cur = get_file_timestamps(path)
             new_atime = accessed_dt.timestamp() if accessed_dt else cur["accessed"].timestamp()
             new_mtime = modified_dt.timestamp() if modified_dt else cur["modified"].timestamp()
             os.utime(path, (new_atime, new_mtime))
-            return True
+            success = True
         except Exception:
-            return False
+            success = False
 
-    try:
-        lpCreation = ctypes.byref(datetime_to_filetime(created_dt)) if created_dt else None
-        lpAccess = ctypes.byref(datetime_to_filetime(accessed_dt)) if accessed_dt else None
-        lpWrite = ctypes.byref(datetime_to_filetime(modified_dt)) if modified_dt else None
+    # Restore original read-only attribute if cleared
+    if cleared_readonly and orig_attrs is not None and PYWIN32_AVAILABLE:
+        try:
+            win32file.SetFileAttributesW(path, orig_attrs)
+        except Exception:
+            pass
 
-        success = kernel32.SetFileTime(hFile, lpCreation, lpAccess, lpWrite)
-        kernel32.CloseHandle(hFile)
-        return bool(success)
-    except Exception:
-        kernel32.CloseHandle(hFile)
-        return False
+    return success
 
 def set_windows_system_clock(target_dt: datetime) -> tuple:
     """
     GUARDED FUNCTION:
-    Modifies the operating system local date and time.
+    Modifies the operating system local date and time via kernel32.SetLocalTime.
     Requires Administrator privileges.
     Returns: (success: bool, message: str)
     """
     try:
         is_admin = ctypes.windll.shell32.IsUserAnAdmin() != 0
         if not is_admin:
-            return False, "Administrator privileges required to change Windows system time."
+            return False, "Administrator elevation required to modify Windows system time."
 
         st = SYSTEMTIME()
         st.wYear = target_dt.year
@@ -153,9 +160,9 @@ def set_windows_system_clock(target_dt: datetime) -> tuple:
 
         success = ctypes.windll.kernel32.SetLocalTime(ctypes.byref(st))
         if success:
-            return True, f"System time successfully adjusted to {target_dt.strftime('%Y-%m-%d %H:%M:%S')}."
+            return True, f"System clock successfully set to: {target_dt.strftime('%Y-%m-%d %H:%M:%S')}."
         else:
             err = ctypes.GetLastError()
-            return False, f"Failed to set system time (Windows Error Code: {err})."
+            return False, f"Failed to adjust system clock (Windows Error Code: {err})."
     except Exception as e:
-        return False, f"Exception modifying system time: {str(e)}"
+        return False, f"Exception modifying system clock: {str(e)}"

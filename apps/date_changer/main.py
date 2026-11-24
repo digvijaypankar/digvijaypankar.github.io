@@ -33,15 +33,15 @@ class DateChangerApp(ctk.CTk if CTK_AVAILABLE else ctk.Tk):
         super().__init__()
 
         self.title("Date Changer Utility - Digvijay Pankar")
-        self.geometry("920x720")
-        self.minsize(860, 640)
+        self.geometry("960x740")
+        self.minsize(880, 660)
 
-        self.file_items = [] # List of absolute paths
+        self.file_items = []
         self.include_subfolders = ctk.BooleanVar(value=True)
         self.mod_created_var = ctk.BooleanVar(value=True)
         self.mod_modified_var = ctk.BooleanVar(value=True)
         self.mod_accessed_var = ctk.BooleanVar(value=False)
-        self.selected_preset = ctk.StringVar(value="Touch Now (Current Date & Time)")
+        self.selected_preset = ctk.StringVar(value="Set to Now (Current Date & Time)")
 
         self.setup_ui()
         self.start_clock_ticker()
@@ -57,20 +57,20 @@ class DateChangerApp(ctk.CTk if CTK_AVAILABLE else ctk.Tk):
         self.grid_columnconfigure(0, weight=1)
         self.grid_rowconfigure(1, weight=1)
 
-        # Header
+        # Header Frame
         header = ctk.CTkFrame(self, corner_radius=12, fg_color="#111827")
         header.grid(row=0, column=0, padx=16, pady=(16, 8), sticky="ew")
 
         ctk.CTkLabel(
             header,
-            text="Date Changer Utility (NTFS Timestamps & System Clock)",
+            text="Date Changer Utility (Win32 Timestamp Precision)",
             font=ctk.CTkFont(size=18, weight="bold"),
             text_color="#38bdf8"
         ).pack(side="left", padx=16, pady=12)
 
         self.clock_lbl = ctk.CTkLabel(
             header,
-            text="System Time: --:--:--",
+            text="System Clock: --:--:--",
             font=ctk.CTkFont(family="Consolas", size=12, weight="bold"),
             text_color="#34d399"
         )
@@ -100,7 +100,7 @@ class DateChangerApp(ctk.CTk if CTK_AVAILABLE else ctk.Tk):
 
         ctk.CTkButton(ctrl_frame, text="📄 Add Files", width=100, command=self.add_files).pack(side="left", padx=8, pady=8)
         ctk.CTkButton(ctrl_frame, text="📁 Add Folder", width=100, command=self.add_folder).pack(side="left", padx=4, pady=8)
-        ctk.CTkCheckBox(ctrl_frame, text="Include Subfolders", variable=self.include_subfolders).pack(side="left", padx=10, pady=8)
+        ctk.CTkCheckBox(ctrl_frame, text="Include Subfolders Recursively", variable=self.include_subfolders).pack(side="left", padx=10, pady=8)
         ctk.CTkButton(ctrl_frame, text="Clear List", fg_color="#ef4444", hover_color="#dc2626", width=80, command=self.clear_items).pack(side="right", padx=8, pady=8)
 
         # Table Grid (Treeview)
@@ -112,19 +112,19 @@ class DateChangerApp(ctk.CTk if CTK_AVAILABLE else ctk.Tk):
         columns = ("Name", "Type", "Created", "Modified", "Accessed", "Path")
         self.tree = ttk.Treeview(table_frame, columns=columns, show="headings", height=8)
 
-        self.tree.heading("Name", text="Item Name")
-        self.tree.heading("Type", text="Type")
-        self.tree.heading("Created", text="Created Time")
-        self.tree.heading("Modified", text="Modified Time")
-        self.tree.heading("Accessed", text="Accessed Time")
+        self.tree.heading("Name", text="Item Name", command=lambda: self.sort_tree("Name", False))
+        self.tree.heading("Type", text="Type", command=lambda: self.sort_tree("Type", False))
+        self.tree.heading("Created", text="Created Time", command=lambda: self.sort_tree("Created", False))
+        self.tree.heading("Modified", text="Modified Time", command=lambda: self.sort_tree("Modified", False))
+        self.tree.heading("Accessed", text="Accessed Time", command=lambda: self.sort_tree("Accessed", False))
         self.tree.heading("Path", text="Full Path")
 
-        self.tree.column("Name", width=180)
+        self.tree.column("Name", width=170)
         self.tree.column("Type", width=70)
-        self.tree.column("Created", width=150)
-        self.tree.column("Modified", width=150)
-        self.tree.column("Accessed", width=150)
-        self.tree.column("Path", width=160)
+        self.tree.column("Created", width=145)
+        self.tree.column("Modified", width=145)
+        self.tree.column("Accessed", width=145)
+        self.tree.column("Path", width=180)
 
         self.tree.grid(row=0, column=0, sticky="nsew")
         scrollbar = ttk.Scrollbar(table_frame, orient="vertical", command=self.tree.yview)
@@ -135,7 +135,7 @@ class DateChangerApp(ctk.CTk if CTK_AVAILABLE else ctk.Tk):
         editor_frame = ctk.CTkFrame(tab, fg_color="#111827", corner_radius=10)
         editor_frame.grid(row=2, column=0, padx=8, pady=8, sticky="ew")
 
-        # Checkboxes
+        # Checkboxes for target fields
         chk_box = ctk.CTkFrame(editor_frame, fg_color="transparent")
         chk_box.pack(fill="x", padx=12, pady=(10, 4))
         ctk.CTkLabel(chk_box, text="Update Target Fields:", font=ctk.CTkFont(size=12, weight="bold")).pack(side="left", padx=(0, 10))
@@ -151,16 +151,16 @@ class DateChangerApp(ctk.CTk if CTK_AVAILABLE else ctk.Tk):
         self.preset_combo = ctk.CTkComboBox(
             date_input_box,
             values=[
-                "Touch Now (Current Date & Time)",
+                "Set to Now (Current Date & Time)",
                 "Match Modified to Created",
                 "Match Created to Modified",
                 "Offset +1 Day",
                 "Offset -1 Day",
-                "Set Custom Date & Time"
+                "Custom Date & Time"
             ],
             variable=self.selected_preset,
             command=self.on_preset_change,
-            width=260
+            width=250
         )
         self.preset_combo.pack(side="left", padx=6)
 
@@ -188,8 +188,15 @@ class DateChangerApp(ctk.CTk if CTK_AVAILABLE else ctk.Tk):
         self.log_textbox.grid(row=3, column=0, padx=8, pady=(0, 6), sticky="ew")
         self.log_textbox.configure(state="disabled")
 
+    def sort_tree(self, col, reverse):
+        l = [(self.tree.set(k, col), k) for k in self.tree.get_children("")]
+        l.sort(reverse=reverse)
+        for index, (val, k) in enumerate(l):
+            self.tree.move(k, "", index)
+        self.tree.heading(col, command=lambda: self.sort_tree(col, not reverse))
+
     def on_preset_change(self, choice):
-        if "Touch Now" in choice:
+        if "Set to Now" in choice:
             now = datetime.now()
             self.custom_date_entry.delete(0, "end")
             self.custom_date_entry.insert(0, now.strftime("%Y-%m-%d"))
@@ -280,7 +287,7 @@ class DateChangerApp(ctk.CTk if CTK_AVAILABLE else ctk.Tk):
             target_modified = None
             target_accessed = None
 
-            if "Touch Now" in preset:
+            if "Set to Now" in preset:
                 now = datetime.now()
                 if mod_created: target_created = now
                 if mod_modified: target_modified = now
@@ -290,13 +297,13 @@ class DateChangerApp(ctk.CTk if CTK_AVAILABLE else ctk.Tk):
             elif "Match Created to Modified" in preset:
                 if mod_created: target_created = cur.get("modified")
             elif "Offset +1 Day" in preset:
-                if mod_created: target_created = cur.get("created") + timedelta(days=1)
-                if mod_modified: target_modified = cur.get("modified") + timedelta(days=1)
-                if mod_accessed: target_accessed = cur.get("accessed") + timedelta(days=1)
+                if mod_created and cur.get("created"): target_created = cur.get("created") + timedelta(days=1)
+                if mod_modified and cur.get("modified"): target_modified = cur.get("modified") + timedelta(days=1)
+                if mod_accessed and cur.get("accessed"): target_accessed = cur.get("accessed") + timedelta(days=1)
             elif "Offset -1 Day" in preset:
-                if mod_created: target_created = cur.get("created") - timedelta(days=1)
-                if mod_modified: target_modified = cur.get("modified") - timedelta(days=1)
-                if mod_accessed: target_accessed = cur.get("accessed") - timedelta(days=1)
+                if mod_created and cur.get("created"): target_created = cur.get("created") - timedelta(days=1)
+                if mod_modified and cur.get("modified"): target_modified = cur.get("modified") - timedelta(days=1)
+                if mod_accessed and cur.get("accessed"): target_accessed = cur.get("accessed") - timedelta(days=1)
             else: # Custom
                 if mod_created: target_created = custom_dt
                 if mod_modified: target_modified = custom_dt
@@ -307,7 +314,7 @@ class DateChangerApp(ctk.CTk if CTK_AVAILABLE else ctk.Tk):
                 success_count += 1
             else:
                 fail_count += 1
-                self.log(f"[PERMISSION/LOCKED] Could not modify {os.path.basename(path)}")
+                self.log(f"[PERMISSION ERROR] Could not modify {os.path.basename(path)}")
 
         self.log(f"Completed! Successfully updated: {success_count}, Failed/Skipped: {fail_count}.")
         self.refresh_table()
@@ -325,7 +332,7 @@ class DateChangerApp(ctk.CTk if CTK_AVAILABLE else ctk.Tk):
 
         ctk.CTkLabel(
             banner,
-            text="⚠️ SYSTEM CLOCK GUARD - HIGH IMPACT OPERATING SYSTEM SETTING",
+            text="⚠️ SYSTEM CLOCK GUARD - ELEVATED OPERATING SYSTEM SETTING",
             font=ctk.CTkFont(size=14, weight="bold"),
             text_color="#fb7185"
         ).pack(padx=16, pady=(12, 4), anchor="w")
@@ -333,8 +340,8 @@ class DateChangerApp(ctk.CTk if CTK_AVAILABLE else ctk.Tk):
         ctk.CTkLabel(
             banner,
             text="Modifying the Windows operating system date and time impacts SSL/TLS security certificates,\n"
-                 "active Kerberos tokens, software licensing engines, and system-wide scheduled tasks.\n"
-                 "This feature requires elevated Administrator privileges and strict manual verification.",
+                 "Kerberos tokens, software licensing engines, and system-wide scheduled tasks.\n"
+                 "This feature requires Administrator elevation and strict manual confirmation.",
             font=ctk.CTkFont(size=12),
             text_color="#fecdd3",
             justify="left"
@@ -362,7 +369,7 @@ class DateChangerApp(ctk.CTk if CTK_AVAILABLE else ctk.Tk):
         self.sys_confirm_var = ctk.BooleanVar(value=False)
         ctk.CTkCheckBox(
             form_frame,
-            text="I explicitly acknowledge and accept the risks of adjusting the Windows system clock.",
+            text="I explicitly acknowledge and accept the operational risks of adjusting the OS system clock.",
             variable=self.sys_confirm_var,
             text_color="#f87171"
         ).pack(padx=16, pady=12, anchor="w")
@@ -411,7 +418,7 @@ class DateChangerApp(ctk.CTk if CTK_AVAILABLE else ctk.Tk):
             while True:
                 now_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
                 def update():
-                    self.clock_lbl.configure(text=f"System Time: {now_str}")
+                    self.clock_lbl.configure(text=f"System Clock: {now_str}")
                 self.after(0, update)
                 threading.Event().wait(1.0)
         t = threading.Thread(target=ticker, daemon=True)

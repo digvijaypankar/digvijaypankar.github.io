@@ -10,7 +10,7 @@ import ctypes
 from ctypes import wintypes
 import psutil
 
-# Windows API Constants
+# Windows Process Access Rights
 PROCESS_QUERY_INFORMATION = 0x0400
 PROCESS_SET_QUOTA = 0x0100
 PROCESS_ALL_ACCESS = 0x1F0FFF
@@ -117,7 +117,8 @@ def trim_working_sets(whitelist: list = None) -> tuple:
     if whitelist is None:
         whitelist = [
             "system", "registry", "smss.exe", "csrss.exe",
-            "wininit.exe", "services.exe", "lsass.exe", "svchost.exe"
+            "wininit.exe", "services.exe", "lsass.exe", "svchost.exe",
+            "sqlservr.exe"
         ]
     lower_whitelist = [p.lower() for p in whitelist]
 

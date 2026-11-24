@@ -1,6 +1,6 @@
 """
 Boost & RAM Free Software - Main GUI Application
-Inspired by Microsoft PC Manager's Smart Boost & Deep Cleanup
+Single-Instance Mutex, Windows Startup, Live CustomTkinter Dashboard & System Tray
 Author: Digvijay Satappa Pankar
 """
 
@@ -14,7 +14,17 @@ import datetime
 import winreg
 from pathlib import Path
 
-# GUI framework: CustomTkinter with Tkinter fallback
+# Win32 Single-Instance Mutex & Window Activation
+try:
+    import win32event
+    import win32api
+    import win32gui
+    import win32con
+    WIN32_AVAILABLE = True
+except ImportError:
+    WIN32_AVAILABLE = False
+
+# GUI Framework: CustomTkinter with Tkinter fallback
 try:
     import customtkinter as ctk
     ctk.set_appearance_mode("Dark")
@@ -40,7 +50,33 @@ try:
 except ImportError:
     PYSTRAY_AVAILABLE = False
 
+WINDOW_TITLE = "Boost & RAM Free Software - Digvijay Pankar"
+MUTEX_NAME = "Global\\BoostRAMOptimizer_Mutex_DigvijayPankar"
 CONFIG_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "config.json")
+
+def enforce_single_instance():
+    """
+    Ensures only a single instance of the application runs.
+    If already running, activates and brings the existing window to the foreground.
+    """
+    if not WIN32_AVAILABLE:
+        return None
+
+    try:
+        mutex = win32event.CreateMutex(None, False, MUTEX_NAME)
+        last_error = win32api.GetLastError()
+        ERROR_ALREADY_EXISTS = 183
+
+        if last_error == ERROR_ALREADY_EXISTS:
+            # Find and bring existing window forward
+            hwnd = win32gui.FindWindow(None, WINDOW_TITLE)
+            if hwnd:
+                win32gui.ShowWindow(hwnd, win32con.SW_RESTORE)
+                win32gui.SetForegroundWindow(hwnd)
+            sys.exit(0)
+        return mutex
+    except Exception:
+        return None
 
 def load_config() -> dict:
     default_config = {
@@ -48,7 +84,7 @@ def load_config() -> dict:
         "ram_threshold_percent": 75,
         "cooldown_seconds": 60,
         "poll_interval_seconds": 3,
-        "run_on_startup": false,
+        "run_on_startup": False,
         "minimize_to_tray_on_close": True,
         "deep_cleanup": {
             "clean_user_temp": True,
@@ -58,7 +94,10 @@ def load_config() -> dict:
             "clean_crash_dumps": True,
             "clean_windows_update": False
         },
-        "process_whitelist": ["System", "Registry", "smss.exe", "csrss.exe", "wininit.exe", "services.exe", "lsass.exe", "svchost.exe"]
+        "process_whitelist": [
+            "System", "Registry", "smss.exe", "csrss.exe", "wininit.exe",
+            "services.exe", "lsass.exe", "svchost.exe", "sqlservr.exe"
+        ]
     }
     if os.path.exists(CONFIG_PATH):
         try:
@@ -80,10 +119,10 @@ def set_windows_startup(enable: bool):
     """Adds or removes the application from HKCU Windows Run registry."""
     key_path = r"Software\Microsoft\Windows\CurrentVersion\Run"
     app_name = "BoostRAMOptimizer"
-    exe_path = f'"{sys.executable}"'
-    if not getattr(sys, 'frozen', False):
-        script_path = os.path.abspath(__file__)
-        exe_path = f'"{sys.executable}" "{script_path}"'
+    if getattr(sys, 'frozen', False):
+        exe_path = f'"{sys.executable}"'
+    else:
+        exe_path = f'"{sys.executable}" "{os.path.abspath(__file__)}"'
 
     try:
         key = winreg.OpenKey(winreg.HKEY_CURRENT_USER, key_path, 0, winreg.KEY_SET_VALUE)
@@ -100,18 +139,20 @@ def set_windows_startup(enable: bool):
 
 
 class BoostApp(ctk.CTk if CTK_AVAILABLE else ctk.Tk):
-    def __init__(self):
+    def __init__(self, mutex_handle=None):
         super().__init__()
+        self.mutex_handle = mutex_handle
 
         self.config_data = load_config()
-        self.title("Boost & RAM Free Software - Digvijay Pankar")
-        self.geometry("820x680")
-        self.minsize(780, 620)
+        self.title(WINDOW_TITLE)
+        self.geometry("860x700")
+        self.minsize(800, 640)
 
         # State Variables
         self.auto_boost_var = ctk.BooleanVar(value=self.config_data.get("auto_boost_enabled", True))
         self.threshold_var = ctk.IntVar(value=self.config_data.get("ram_threshold_percent", 75))
         self.startup_var = ctk.BooleanVar(value=self.config_data.get("run_on_startup", False))
+        self.cooldown_var = ctk.IntVar(value=self.config_data.get("cooldown_seconds", 60))
         self.last_boost_time = 0.0
         self.is_boosting = False
         self.is_cleaning = False
@@ -137,9 +178,8 @@ class BoostApp(ctk.CTk if CTK_AVAILABLE else ctk.Tk):
         self.log_textbox.configure(state="disabled")
 
     def setup_ui(self):
-        # Configure layout grid
         self.grid_columnconfigure(0, weight=1)
-        self.grid_rowconfigure(3, weight=1)
+        self.grid_rowconfigure(4, weight=1)
 
         # 1. Header Banner
         header_frame = ctk.CTkFrame(self, corner_radius=12, fg_color="#111827")
@@ -153,19 +193,19 @@ class BoostApp(ctk.CTk if CTK_AVAILABLE else ctk.Tk):
         )
         title_lbl.pack(side="left", padx=16, pady=12)
 
-        admin_status = "Admin Mode (Standby Purge Active)" if is_admin() else "User Mode (Working Set Trim Active)"
+        admin_status = "Admin Mode (Standby Purge Active)" if is_admin() else "Standard User (Working Set Trim Active)"
         admin_color = "#34d399" if is_admin() else "#fbbf24"
-        admin_lbl = ctk.CTkLabel(
+        self.admin_lbl = ctk.CTkLabel(
             header_frame,
             text=f"● {admin_status}",
             font=ctk.CTkFont(size=12, weight="bold"),
             text_color=admin_color
         )
-        admin_lbl.pack(side="right", padx=16, pady=12)
+        self.admin_lbl.pack(side="right", padx=16, pady=12)
 
         # 2. Main Dashboard Cards Grid
         cards_frame = ctk.CTkFrame(self, fg_color="transparent")
-        cards_frame.grid(row=1, column=0, padx=16, pady=8, sticky="ew")
+        cards_frame.grid(row=1, column=0, padx=16, pady=6, sticky="ew")
         cards_frame.grid_columnconfigure((0, 1), weight=1)
 
         # Card Left: RAM Status & Smart Boost
@@ -174,7 +214,7 @@ class BoostApp(ctk.CTk if CTK_AVAILABLE else ctk.Tk):
 
         ram_title = ctk.CTkLabel(
             ram_card,
-            text="RAM Optimization (Smart Boost)",
+            text="RAM Optimizer (Smart Boost)",
             font=ctk.CTkFont(size=15, weight="bold"),
             text_color="#f8fafc"
         )
@@ -229,7 +269,7 @@ class BoostApp(ctk.CTk if CTK_AVAILABLE else ctk.Tk):
 
         self.clean_btn = ctk.CTkButton(
             disk_card,
-            text="🧹 Deep Clean Now",
+            text="🧹 Scan & Clean Disk",
             font=ctk.CTkFont(size=14, weight="bold"),
             fg_color="#059669",
             hover_color="#047857",
@@ -238,9 +278,21 @@ class BoostApp(ctk.CTk if CTK_AVAILABLE else ctk.Tk):
         )
         self.clean_btn.pack(fill="x", padx=16, pady=(8, 14))
 
-        # 3. Settings & Automation Bar
+        # 3. Before / After Optimization Banner
+        self.stats_banner = ctk.CTkFrame(self, corner_radius=10, fg_color="#0f172a", border_width=1, border_color="#334155")
+        self.stats_banner.grid(row=2, column=0, padx=16, pady=6, sticky="ew")
+
+        self.stats_lbl = ctk.CTkLabel(
+            self.stats_banner,
+            text="Status: Ready for optimization. Auto-boost will trigger automatically when RAM exceeds threshold.",
+            font=ctk.CTkFont(size=12),
+            text_color="#94a3b8"
+        )
+        self.stats_lbl.pack(padx=14, pady=8)
+
+        # 4. Settings & Automation Bar
         settings_frame = ctk.CTkFrame(self, corner_radius=12, fg_color="#111827")
-        settings_frame.grid(row=2, column=0, padx=16, pady=8, sticky="ew")
+        settings_frame.grid(row=3, column=0, padx=16, pady=6, sticky="ew")
 
         # Auto Boost Switch
         self.auto_switch = ctk.CTkSwitch(
@@ -260,7 +312,7 @@ class BoostApp(ctk.CTk if CTK_AVAILABLE else ctk.Tk):
             font=ctk.CTkFont(size=12),
             text_color="#cbd5e1"
         )
-        self.slider_label.pack(side="left", padx=(10, 4), pady=10)
+        self.slider_label.pack(side="left", padx=(8, 4), pady=10)
 
         self.threshold_slider = ctk.CTkSlider(
             settings_frame,
@@ -269,23 +321,23 @@ class BoostApp(ctk.CTk if CTK_AVAILABLE else ctk.Tk):
             number_of_steps=9,
             variable=self.threshold_var,
             command=self.on_slider_change,
-            width=130
+            width=120
         )
-        self.threshold_slider.pack(side="left", padx=(0, 16), pady=10)
+        self.threshold_slider.pack(side="left", padx=(0, 14), pady=10)
 
         # Windows Startup Switch
         self.startup_switch = ctk.CTkSwitch(
             settings_frame,
-            text="Run on Windows Startup",
+            text="Start with Windows",
             variable=self.startup_var,
             command=self.on_startup_change,
             font=ctk.CTkFont(size=12)
         )
         self.startup_switch.pack(side="right", padx=16, pady=10)
 
-        # 4. Activity Logs Frame
+        # 5. Activity Logs Frame
         log_frame = ctk.CTkFrame(self, corner_radius=12, fg_color="#0b1120")
-        log_frame.grid(row=3, column=0, padx=16, pady=(8, 16), sticky="nsew")
+        log_frame.grid(row=4, column=0, padx=16, pady=(6, 16), sticky="nsew")
         log_frame.grid_columnconfigure(0, weight=1)
         log_frame.grid_rowconfigure(1, weight=1)
 
@@ -306,7 +358,7 @@ class BoostApp(ctk.CTk if CTK_AVAILABLE else ctk.Tk):
         self.log_textbox.grid(row=1, column=0, padx=12, pady=(0, 12), sticky="nsew")
         self.log_textbox.configure(state="disabled")
 
-        self.log("Engine initialized. Ready for memory and disk optimization.")
+        self.log("Engine initialized. Single-instance mutex locked.")
         self.log(f"Operating Mode: {admin_status}")
         self.update_disk_summary()
 
@@ -318,13 +370,19 @@ class BoostApp(ctk.CTk if CTK_AVAILABLE else ctk.Tk):
         self.ram_detail_lbl.configure(text=f"Used: {used_gb:.2f} GB / Total: {total_gb:.2f} GB ({percent:.1f}%)")
         self.ram_progress.set(percent / 100.0)
 
-        # Color indication
         if percent > 85:
             self.ram_progress.configure(progress_color="#ef4444")
         elif percent > 70:
             self.ram_progress.configure(progress_color="#f59e0b")
         else:
             self.ram_progress.configure(progress_color="#38bdf8")
+
+        # Update Tray Tooltip dynamically
+        if self.tray_icon and PYSTRAY_AVAILABLE:
+            try:
+                self.tray_icon.title = f"Boost & RAM Free: {percent:.1f}% RAM ({used_gb:.1f}/{total_gb:.1f} GB)"
+            except Exception:
+                pass
 
     def update_disk_summary(self):
         def worker():
@@ -378,17 +436,19 @@ class BoostApp(ctk.CTk if CTK_AVAILABLE else ctk.Tk):
         try:
             res = optimize_memory(self.config_data.get("process_whitelist"))
             self.last_boost_time = time.time()
-            self.log(
-                f"Boost Complete! Freed: {res['freed_mb']} MB (Trimmed {res['trimmed_processes']} processes). "
-                f"RAM dropped from {res['percent_before']}% to {res['percent_after']}%."
+            banner_msg = (
+                f"✓ Last Boost: Freed {res['freed_mb']} MB (Trimmed {res['trimmed_processes']} processes). "
+                f"RAM: {res['percent_before']}% → {res['percent_after']}%."
             )
+            self.after(0, lambda: self.stats_lbl.configure(text=banner_msg, text_color="#34d399"))
+            self.log(banner_msg)
             if res['standby_purged']:
                 self.log("Standby RAM cache purged successfully via NTDLL.")
         except Exception as e:
             self.log(f"Boost error: {str(e)}")
         finally:
             self.is_boosting = False
-            self.boost_btn.configure(state="normal", text="⚡ Boost Now")
+            self.after(0, lambda: self.boost_btn.configure(state="normal", text="⚡ Boost Now"))
 
     def manual_deep_clean(self):
         if self.is_cleaning:
@@ -400,16 +460,18 @@ class BoostApp(ctk.CTk if CTK_AVAILABLE else ctk.Tk):
         def worker():
             try:
                 res = deep_clean(self.config_data.get("deep_cleanup"))
-                self.log(
-                    f"Cleanup Complete! Freed {res['total_freed_mb']} MB across {res['total_deleted_files']} files. "
+                clean_msg = (
+                    f"✓ Disk Cleaned: Freed {res['total_freed_mb']} MB across {res['total_deleted_files']} files. "
                     f"({res['total_skipped_files']} in-use files safely skipped)."
                 )
+                self.log(clean_msg)
+                self.after(0, lambda: self.stats_lbl.configure(text=clean_msg, text_color="#38bdf8"))
                 self.update_disk_summary()
             except Exception as e:
                 self.log(f"Cleanup error: {str(e)}")
             finally:
                 self.is_cleaning = False
-                self.after(0, lambda: self.clean_btn.configure(state="normal", text="🧹 Deep Clean Now"))
+                self.after(0, lambda: self.clean_btn.configure(state="normal", text="🧹 Scan & Clean Disk"))
 
         threading.Thread(target=worker, daemon=True).start()
 
@@ -432,10 +494,8 @@ class BoostApp(ctk.CTk if CTK_AVAILABLE else ctk.Tk):
                         now = time.time()
                         if vm.percent >= threshold:
                             if (now - self.last_boost_time) >= cooldown:
-                                self.log(f"Auto-Boost triggered (RAM at {vm.percent:.1f}% >= threshold {threshold}%).")
-                                self.run_boost_pipeline("Auto-Boost")
-                            else:
-                                pass # In cooldown
+                                self.log(f"Auto-Boost triggered: RAM usage {vm.percent:.1f}% >= threshold {threshold}%.")
+                                self.run_boost_pipeline("Auto-Boost Daemon")
                 except Exception:
                     pass
 
@@ -451,7 +511,7 @@ class BoostApp(ctk.CTk if CTK_AVAILABLE else ctk.Tk):
         image = Image.new('RGBA', (64, 64), color=(0, 0, 0, 0))
         draw = ImageDraw.Draw(image)
         draw.ellipse([4, 4, 60, 60], fill="#0284c7", outline="#38bdf8", width=3)
-        draw.text((18, 18), "RAM", fill="#ffffff")
+        draw.text((18, 20), "RAM", fill="#ffffff")
         return image
 
     def setup_tray_icon(self):
@@ -459,7 +519,7 @@ class BoostApp(ctk.CTk if CTK_AVAILABLE else ctk.Tk):
         menu = (
             item('Open Dashboard', self.show_window, default=True),
             item('Boost Now', lambda: self.run_boost_pipeline("Tray Boost")),
-            item('Deep Clean', self.manual_deep_clean),
+            item('Deep Cleanup', self.manual_deep_clean),
             item('Toggle Auto-Boost', self.toggle_auto_boost_from_tray),
             item('Exit', self.quit_app)
         )
@@ -492,5 +552,6 @@ class BoostApp(ctk.CTk if CTK_AVAILABLE else ctk.Tk):
 
 
 if __name__ == "__main__":
-    app = BoostApp()
+    mutex = enforce_single_instance()
+    app = BoostApp(mutex_handle=mutex)
     app.mainloop()

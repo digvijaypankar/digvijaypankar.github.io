@@ -28,9 +28,12 @@ echo Compiling Standalone Executable...
     --add-data "config.json;." ^
     --add-data "sample_stickers.xlsx;." ^
     --hidden-import "openpyxl" ^
+    --hidden-import "pandas" ^
     --hidden-import "barcode" ^
     --hidden-import "PIL" ^
     --hidden-import "pyodbc" ^
+    --hidden-import "win32print" ^
+    --hidden-import "win32ui" ^
     --hidden-import "customtkinter" ^
     main.py
 

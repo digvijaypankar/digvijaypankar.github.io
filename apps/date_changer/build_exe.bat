@@ -26,6 +26,9 @@ echo Compiling Standalone Executable...
     --windowed ^
     --name "DateChangerUtility" ^
     --add-data "config.json;." ^
+    --hidden-import "win32file" ^
+    --hidden-import "win32con" ^
+    --hidden-import "pywintypes" ^
     --hidden-import "customtkinter" ^
     main.py
 

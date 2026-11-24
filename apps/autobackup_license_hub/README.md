@@ -1,38 +1,42 @@
 # AutoBackup Copier & Central License Hub
 
 **Author:** Digvijay Satappa Pankar  
-**Role:** Software Developer, Compserv Consultants Private Limited  
+**Role:** Full-Stack Software Developer, Compserv Consultants Private Limited  
 **Location:** Kolhapur, Maharashtra, India  
-**GitHub:** [https://github.com/digvijay7474](https://github.com/digvijay7474)
+**GitHub:** [https://github.com/digvijaypankar](https://github.com/digvijaypankar)  
+**Repository:** [https://github.com/digvijaypankar/AutoBackup-Copier](https://github.com/digvijaypankar/AutoBackup-Copier)  
 
 ---
 
 ## 🚀 Overview
 
-**AutoBackup Copier & Central License Hub** is an enterprise-grade solution combining an automated 24-hour delta backup client (`AutoBackupCopier.exe`) with a cloud-hosted Flask/SQLite license management and automated UPI payment reconciliation portal.
+**AutoBackup Copier & Central License Hub** is an enterprise-grade solution combining an automated multi-folder delta backup client (`AutoBackupCopier.exe`) with a cloud-hosted Flask/SQLite licensing portal and automated UPI payment reconciliation engine.
 
 ### Key Capabilities
 
-1. **Delta Backup Engine (`client/backup_engine.py`)**:
-   - Automated 24-hour delta sync (or custom hourly interval).
-   - Timestamp and file-size delta comparison (`st_mtime` & `st_size`) so only altered files are copied.
+1. **Multi-Folder Delta Backup Engine (`client/backup_engine.py`)**:
+   - Automated 24-hour delta sync (or custom scheduled interval).
+   - Synchronizes multiple source-destination folder pairs configured in `config.json`.
+   - Compares modification timestamps (`st_mtime`) and file sizes (`st_size`) so only altered files are copied.
    - Robust locked/in-use file handling with automatic retry backoff without breaking the transfer queue.
-   - Granular directory and file extension filtering (`.git`, `node_modules`, `.tmp`, etc.).
+   - Optional SHA-256 integrity verification.
+   - Granular directory and file extension filtering (supporting SQL `.dmp`/`.bak`, documents, archives).
    - Atomic copying preserving file modification timestamps and attributes (`shutil.copy2`).
+   - Rotating local logs (`autobackup.log`) via `RotatingFileHandler`.
 
 2. **Hardware-Locked HMAC-SHA256 Licensing (`client/license_client.py`)**:
-   - Unique Machine HWID calculated from BIOS UUID, Motherboard Serial Number, and primary MAC address.
+   - Deterministic Machine HWID calculated from Motherboard UUID, CPU Processor ID, and System Volume Serial Number.
    - Tamper-proof HMAC-SHA256 cryptographic signature validation.
    - Seat/PC quantity enforcement.
    - Real-time remote killswitch check during heartbeat telemetry pings.
-   - 7-day offline grace period with locally cached, cryptographically signed tokens.
+   - **72-Hour Encrypted Offline Grace Period**: Caches an obfuscated cryptographic token locally to permit uninterrupted backups if client internet is temporarily down.
 
 3. **Central License Hub Web Portal (`server/app.py`)**:
    - Production Flask + SQLite web portal deployable on **PythonAnywhere**.
    - Issue custom enterprise license keys with seat limits and expiration dates.
-   - Instant 1-click **Killswitch Toggle** to revoke access to compromised or unpaid licenses.
+   - Instant 1-click **Killswitch Toggle** to revoke access for compromised or unpaid licenses.
    - Live telemetry feed displaying client IP, hostname, OS, and heartbeat status.
-   - **Automated UPI Bank SMS Parser**: Automatically parses bank transaction SMS alerts (HDFC, SBI, ICICI, Axis, PhonePe, Paytm, Google Pay) to extract 12-digit UTR/RRN numbers, amounts, and sender identifiers for automated payment verification.
+   - **Automated UPI Payment Reconciler (`/api/upi-verify`)**: Automatically parses bank transaction SMS alerts (HDFC, SBI, ICICI, Axis, PhonePe, Paytm, Google Pay) to extract 12-digit UTR/RRN numbers, amounts, and sender identifiers for automated payment verification and license auto-extension.
 
 ---
 
@@ -41,10 +45,10 @@
 ```
 apps/autobackup_license_hub/
 ├── client/
-│   ├── main.py              # CustomTkinter client GUI
-│   ├── backup_engine.py     # Delta backup engine with retry on locked files
-│   ├── license_client.py    # HWID generation & HMAC-SHA256 verification
-│   ├── config.json          # Client configuration
+│   ├── main.py              # CustomTkinter desktop GUI with multi-folder pair management
+│   ├── backup_engine.py     # Multi-folder delta backup engine with retry & SHA-256
+│   ├── license_client.py    # Deterministic HWID & 72-hr encrypted grace token
+│   ├── config.json          # Schedule & multi-pair configuration
 │   ├── requirements.txt     # Client dependencies
 │   └── build_exe.bat        # PyInstaller build batch script
 ├── server/
@@ -68,14 +72,14 @@ apps/autobackup_license_hub/
 To deploy the Central License Hub on PythonAnywhere:
 
 1. **Sign Up / Log In**:
-   Create a free account at [https://www.pythonanywhere.com](https://www.pythonanywhere.com) (e.g., username `digvijay7474`).
+   Create an account at [https://www.pythonanywhere.com](https://www.pythonanywhere.com) (e.g., username `digvijaypankar`).
 
 2. **Upload Server Files**:
-   Open a Bash console in PythonAnywhere and clone your repository or upload the `server/` directory:
+   Open a Bash console in PythonAnywhere and create your project directory:
    ```bash
    mkdir -p ~/autobackup_hub
    cd ~/autobackup_hub
-   # Upload models.py, app.py, sms_parser.py, wsgi.py, and templates/
+   # Upload server/app.py, models.py, sms_parser.py, wsgi.py, and templates/
    ```
 
 3. **Create Virtual Environment & Install Dependencies**:
@@ -88,13 +92,13 @@ To deploy the Central License Hub on PythonAnywhere:
 4. **Configure Web Tab on PythonAnywhere**:
    - Go to the **Web** tab in the PythonAnywhere dashboard.
    - Click **Add a new web app**, choose **Manual configuration**, and select **Python 3.10**.
-   - Under **Virtualenv**, set the path: `/home/digvijay7474/.virtualenvs/hub-env`.
-   - Under **Code**, click on the **WSGI configuration file** link and replace its contents with:
+   - Under **Virtualenv**, set path: `/home/digvijaypankar/.virtualenvs/hub-env`.
+   - Under **Code**, click on the **WSGI configuration file** link and set:
      ```python
      import sys
      import os
 
-     path = '/home/digvijay7474/autobackup_hub'
+     path = '/home/digvijaypankar/autobackup_hub'
      if path not in sys.path:
          sys.path.append(path)
 
@@ -105,7 +109,7 @@ To deploy the Central License Hub on PythonAnywhere:
 5. **Client Configuration**:
    Update `client/config.json` with your live URL:
    ```json
-   "server_url": "https://digvijay7474.pythonanywhere.com"
+   "server_url": "https://digvijaypankar.pythonanywhere.com"
    ```
 
 ---

@@ -42,12 +42,10 @@ def license_heartbeat():
     conn = get_db()
     cursor = conn.cursor()
 
-    # Query License
     cursor.execute("SELECT * FROM licenses WHERE license_key = ?", (license_key,))
     lic = cursor.fetchone()
 
     if not lic:
-        # Log telemetry
         cursor.execute(
             "INSERT INTO telemetry_logs (hwid, license_key, action, client_ip, details, timestamp) VALUES (?, ?, ?, ?, ?, ?)",
             (hwid, license_key, "HEARTBEAT_REJECTED", client_ip, "License key not found", datetime.utcnow().isoformat())
@@ -81,11 +79,9 @@ def license_heartbeat():
     act = cursor.fetchone()
 
     if act:
-        # Existing activation: update heartbeat
         cursor.execute("UPDATE activations SET last_heartbeat = ?, hostname = ?, os_info = ? WHERE id = ?",
                        (datetime.utcnow().isoformat(), hostname, os_info, act["id"]))
     else:
-        # New machine activation: check seat limit
         cursor.execute("SELECT COUNT(*) as count FROM activations WHERE license_key = ?", (license_key,))
         active_seats = cursor.fetchone()["count"]
 
@@ -98,7 +94,6 @@ def license_heartbeat():
             conn.close()
             return jsonify({"status": "error", "message": f"Maximum seats ({lic['max_seats']}) exceeded for this license.", "is_valid": False}), 403
 
-        # Bind new HWID
         cursor.execute("""
             INSERT INTO activations (license_key, hwid, hostname, os_info, activated_at, last_heartbeat)
             VALUES (?, ?, ?, ?, ?, ?)
@@ -124,14 +119,17 @@ def license_heartbeat():
         }
     })
 
+# Automated UPI Webhook Endpoints (/api/upi-verify & /api/payments/webhook_sms)
+@app.route("/api/upi-verify", methods=["POST"])
 @app.route("/api/payments/webhook_sms", methods=["POST"])
 def webhook_sms():
     """
     Automated Webhook endpoint for incoming bank SMS.
-    Parses transaction and logs payment automatically.
+    Parses transaction and logs payment automatically, auto-extending license if matched.
     """
     data = request.get_json(force=True, silent=True) or {}
     sms_text = data.get("sms") or data.get("text") or data.get("message")
+    customer_phone = data.get("phone", "")
 
     if not sms_text:
         return jsonify({"status": "error", "message": "No SMS content provided"}), 400
@@ -148,9 +146,31 @@ def webhook_sms():
             VALUES (?, ?, ?, ?, ?, 'APPROVED', ?)
         """, (parsed["utr_number"], parsed["amount"], parsed["sender"], parsed["bank_name"], parsed["raw_text"], datetime.utcnow().isoformat()))
         conn.commit()
-        return jsonify({"status": "success", "message": "Payment verified and recorded", "data": parsed})
+
+        # Check if customer has a license by phone or sender VPA to auto-extend
+        cursor.execute("SELECT license_key, expires_at FROM licenses WHERE customer_phone = ? OR customer_email = ?", 
+                       (customer_phone, parsed["sender"]))
+        matched_lic = cursor.fetchone()
+        extended = False
+        if matched_lic:
+            # Add 365 days
+            cur_exp = datetime.fromisoformat(matched_lic["expires_at"].replace("Z", ""))
+            new_exp = max(datetime.utcnow(), cur_exp) + timedelta(days=365)
+            cursor.execute("UPDATE licenses SET expires_at = ?, is_active = 1, killswitch_revoked = 0 WHERE license_key = ?",
+                           (new_exp.isoformat(), matched_lic["license_key"]))
+            cursor.execute("UPDATE payments SET matched_license_key = ? WHERE utr_number = ?", 
+                           (matched_lic["license_key"], parsed["utr_number"]))
+            conn.commit()
+            extended = True
+
+        return jsonify({
+            "status": "success",
+            "message": "Payment verified and recorded",
+            "data": parsed,
+            "license_extended": extended
+        })
     except Exception as e:
-        return jsonify({"status": "error", "message": "Transaction already exists or DB error"}), 409
+        return jsonify({"status": "error", "message": f"Transaction already recorded or DB error ({str(e)})"}), 409
     finally:
         conn.close()
 
@@ -216,7 +236,6 @@ def create_license():
     max_seats = int(request.form.get("max_seats", 1))
     validity_days = int(request.form.get("validity_days", 365))
 
-    # Generate License Key: ABCD-EFGH-IJKL-MNOP
     raw_key = uuid.uuid4().hex.upper()
     license_key = f"ENTP-{raw_key[:4]}-{raw_key[4:8]}-{raw_key[8:12]}-{raw_key[12:16]}"
     expires_at = (datetime.utcnow() + timedelta(days=validity_days)).isoformat()

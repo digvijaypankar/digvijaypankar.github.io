@@ -1,18 +1,19 @@
 # Digvijay Satappa Pankar - Developer Portfolio & Windows Systems Engineering Suite
 
 **Author:** Digvijay Satappa Pankar  
-**Current Role:** Software Developer at [Compserv Consultants Private Limited](https://www.compservtech.com/) (Since Jan 2024)  
+**Current Role:** Full-Stack Software Developer at [Compserv Consultants Private Limited](https://www.compservtech.com/) (Since Jan 2024)  
 **Location:** Kolhapur, Maharashtra, India  
-**Email:** [digvijaypankar73@gmail.com](mailto:digvijaypankar73@gmail.com) | **Phone:** +91 9922193414  
-**GitHub:** [https://github.com/digvijay7474](https://github.com/digvijay7474)  
+**Email:** [digvijaypankar73@gmail.com](mailto:digvijaypankar73@gmail.com) | **Phone:** [+91 9922193414](tel:+919922193414)  
+**GitHub Profile:** [https://github.com/digvijaypankar](https://github.com/digvijaypankar)  
+**Live Portfolio Website:** [https://digvijaypankar.github.io](https://digvijaypankar.github.io)  
 
 ---
 
 ## 🌟 Executive Summary
 
-This repository houses the complete source code for **Digvijay Satappa Pankar's Personal Developer Portfolio Website** (ready for instant deployment to GitHub Pages) alongside **four production-grade, modular Python Windows desktop utilities and systems software**.
+This repository contains the complete production-ready source code for **Digvijay Satappa Pankar's Personal Developer Portfolio Website** (deployable on GitHub Pages with zero server dependencies) together with **four modular, enterprise-grade Python Windows desktop utilities and systems applications**.
 
-Every utility has been engineered with native Windows system APIs (`ctypes`, `psapi`, `advapi32`, `kernel32`, `win32print`), cryptographic HMAC-SHA256 licensing algorithms, and PyInstaller `.exe` compilation toolchains.
+Each application is built with native Win32 system APIs (`ctypes`, `psapi`, `advapi32`, `kernel32`, `win32print`, `win32file`), cryptographic HMAC-SHA256 licensing with offline grace tokens, SQL Server T-SQL stored procedures, and automated PyInstaller `.exe` compilation toolchains.
 
 ---
 
@@ -20,54 +21,55 @@ Every utility has been engineered with native Windows system APIs (`ctypes`, `ps
 
 ```
 portfolio/
-├── index.html                       # Production-ready Portfolio Website (GitHub Pages)
-├── styles.css                       # Modern Dark-Theme Glassmorphism CSS Design System
-├── script.js                        # Filter engine, live search, spec modals & clipboard
+├── index.html                       # Responsive Portfolio Website (GitHub Pages deployable)
+├── styles.css                       # Dark/Light theme system with glassmorphism & responsive CSS
+├── app.js                           # Search, category filters, spec modal, clipboard & theme switcher
+├── script.js                        # Compatibility wrapper loading app.js
 ├── assets/
-│   ├── images/
-│   │   └── profile.svg              # Vector Developer Avatar & Tech Monogram
-│   └── resume.html                  # Print-ready & Downloadable HTML Curriculum Vitae
+│   ├── Digvijay_Pankar_Resume.pdf   # Complete printable PDF Curriculum Vitae
+│   ├── resume.html                  # Responsive HTML Resume with direct PDF download
+│   └── images/
+│       └── profile.svg              # Vector Developer Avatar & Tech Badges (.NET, Python, SQL)
 ├── apps/
 │   ├── boost_ram_optimizer/         # APP 1: Windows RAM Optimizer & Deep Cleanup
-│   │   ├── main.py                  # CustomTkinter GUI & pystray system tray daemon
-│   │   ├── memory_cleaner.py        # psapi.EmptyWorkingSet & ntdll standby list purge
-│   │   ├── disk_cleaner.py          # %TEMP%, Prefetch, and thumbnail cache cleaner
-│   │   ├── config.json              # Auto-boost thresholds & whitelist
-│   │   ├── requirements.txt         # Dependencies
-│   │   ├── build_exe.bat            # UAC-admin PyInstaller build script
-│   │   └── README.md                # Technical specs
+│   │   ├── main.py                  # Single-instance mutex, CustomTkinter GUI & pystray system tray daemon
+│   │   ├── memory_cleaner.py        # psapi.EmptyWorkingSet & ntdll NtSetSystemInformation standby purge
+│   │   ├── disk_cleaner.py          # %TEMP%, Prefetch, crash dumps, and thumbnail cache cleaner
+│   │   ├── config.json              # Auto-boost thresholds (>75%), 60s cooldown & process whitelist
+│   │   ├── requirements.txt         # Dependencies (psutil, customtkinter, pystray, pillow, pywin32)
+│   │   ├── build_exe.bat            # UAC-admin PyInstaller build script (--uac-admin --onefile)
+│   │   └── README.md                # Technical architecture & Win32 API specifications
 │   ├── autobackup_license_hub/      # APP 2: AutoBackup Copier & Central License Hub
-│   │   ├── client/                  # Client Desktop Application
-│   │   │   ├── main.py              # CustomTkinter desktop GUI
-│   │   │   ├── backup_engine.py     # 24-hr delta backup engine with retry on locked files
-│   │   │   ├── license_client.py    # HWID generator & HMAC-SHA256 validator
-│   │   │   ├── config.json          # Schedule & licensing config
+│   │   ├── client/                  # Client Desktop Backup Utility
+│   │   │   ├── main.py              # CustomTkinter GUI with multi-folder table & 24-hr scheduler
+│   │   │   ├── backup_engine.py     # Multi-folder delta backup with locked-file retry & SHA-256 validation
+│   │   │   ├── license_client.py    # HWID generator, HMAC-SHA256 validator & 72-hr encrypted grace cache
+│   │   │   ├── config.json          # Folder pairs, grace token & server endpoint configuration
 │   │   │   ├── requirements.txt     # Client dependencies
-│   │   │   └── build_exe.bat        # PyInstaller build script
+│   │   │   └── build_exe.bat        # PyInstaller build batch script
 │   │   ├── server/                  # Central License Hub (Flask + SQLite)
-│   │   │   ├── app.py               # REST API & Admin Web Portal
-│   │   │   ├── models.py            # SQLite database schema
-│   │   │   ├── sms_parser.py        # Automated UPI bank SMS regex parser
-│   │   │   ├── wsgi.py              # WSGI entry point for PythonAnywhere
-│   │   │   ├── requirements.txt     # Server dependencies
-│   │   │   └── templates/           # Admin Dashboard & Killswitch templates
-│   │   └── README.md                # PythonAnywhere deployment guide
+│   │   │   ├── app.py               # REST API, UPI verification & Admin Web Portal
+│   │   │   ├── models.py            # SQLite database schema (Machines, Licenses, Audit Logs)
+│   │   │   ├── sms_parser.py        # Automated UPI bank SMS regex parser (HDFC, SBI, ICICI, Axis)
+│   │   │   ├── wsgi.py              # WSGI entry point for PythonAnywhere hosting
+│   │   │   ├── requirements.txt     # Server dependencies (Flask, requests)
+│   │   │   └── templates/           # Admin Dashboard, Machine Registry & Killswitch UI
+│   │   └── README.md                # PythonAnywhere deployment & telemetry guide
 │   ├── date_changer/                # APP 3: Date Changer Utility
-│   │   ├── main.py                  # CustomTkinter GUI & NTFS table
-│   │   ├── timestamp_manager.py     # kernel32.SetFileTime & guarded SetLocalTime
-│   │   ├── config.json              # Presets & settings
-│   │   ├── requirements.txt         # Dependencies
+│   │   ├── main.py                  # CustomTkinter GUI, sortable treeview & batch presets
+│   │   ├── timestamp_manager.py     # Win32 win32file.SetFileTime with read-only bypass & clock adjuster
+│   │   ├── config.json              # Date presets, safety guardrails & options
+│   │   ├── requirements.txt         # Dependencies (pywin32, customtkinter)
 │   │   ├── build_exe.bat            # PyInstaller build script
 │   │   └── README.md                # Technical specs
 │   └── sticker_printer/             # APP 4: Sticker Printing Software
-│       ├── main.py                  # CustomTkinter GUI & live WYSIWYG preview
-│       ├── data_loader.py           # MS SQL (pyodbc) & Excel (openpyxl) loader
-│       ├── label_generator.py       # Code128 barcode & Pillow layout engine
-│       ├── printer_service.py       # win32print Windows printer spooler
+│       ├── main.py                  # CustomTkinter GUI, search filter, box count & printer spooler
+│       ├── data_loader.py           # MS SQL (pyodbc) SP execution & Excel (pandas / openpyxl) loader
+│       ├── label_printer.py         # Code128 barcode rendering, Pillow layout & Win32 GDI print spooler
 │       ├── sample_stickers.xlsx     # Generated sample logistics data
-│       ├── config.json              # Label layout dimensions & SQL config
-│       ├── requirements.txt         # Dependencies
-│       ├── build_exe.bat            # PyInstaller build script
+│       ├── config.json              # Label layout dimensions (100mm x 50mm, 203 DPI) & SQL config
+│       ├── requirements.txt         # Dependencies (pandas, openpyxl, Pillow, python-barcode, pyodbc, pywin32)
+│       ├── build_exe.bat            # PyInstaller build batch script
 │       └── README.md                # Technical specs
 └── README.md                        # Master repository documentation
 ```
@@ -76,26 +78,26 @@ portfolio/
 
 ## 🌐 PART 1: Deploying the Portfolio Website to GitHub Pages
 
-The portfolio website in the root directory (`index.html`, `styles.css`, `script.js`, `assets/`) is completely static with **zero server runtime requirements**.
+The portfolio website in the root directory (`index.html`, `styles.css`, `app.js`, `assets/`) is completely static with **zero server runtime requirements**.
 
 ### 3-Step GitHub Pages Deployment:
 1. **Push Repository to GitHub**:
    ```bash
    git init
    git add .
-   git commit -m "feat: Initial commit of Digvijay Pankar Portfolio & Windows Desktop Apps"
+   git commit -m "feat: complete production portfolio and modular windows desktop apps"
    git branch -M main
-   git remote add origin https://github.com/digvijay7474/digvijay7474.github.io.git
+   git remote add origin https://github.com/digvijaypankar/digvijaypankar.github.io.git
    git push -u origin main
    ```
 2. **Enable GitHub Pages**:
-   - Go to your repository on GitHub: `https://github.com/digvijay7474/digvijay7474.github.io`
+   - Go to your repository on GitHub: `https://github.com/digvijaypankar/digvijaypankar.github.io`
    - Navigate to **Settings** > **Pages** (under Code and automation).
    - Under **Build and deployment** > **Source**, select **Deploy from a branch**.
    - Under **Branch**, choose `main` and root folder `/ (root)`, then click **Save**.
 3. **Live Portfolio URL**:
    Your site will be live within 60 seconds at:  
-   👉 **`https://digvijay7474.github.io/`**
+   👉 **`https://digvijaypankar.github.io/`**
 
 ---
 
@@ -104,16 +106,16 @@ The portfolio website in the root directory (`index.html`, `styles.css`, `script
 Each application in the `apps/` folder includes a standalone `build_exe.bat` file and dedicated `requirements.txt`.
 
 ### App 1: Boost & RAM Free Software (`apps/boost_ram_optimizer/`)
-- **Key Win32 APIs**: `psapi.EmptyWorkingSet`, `kernel32.SetProcessWorkingSetSize`, `ntdll.NtSetSystemInformation` (`MemoryPurgeStandbyList = 4`), `advapi32.AdjustTokenPrivileges`.
+- **Key Win32 APIs**: Single-instance mutex (`win32event.CreateMutex`), startup registry toggle, `psapi.EmptyWorkingSet`, `kernel32.SetProcessWorkingSetSize(-1, -1)`, `ntdll.NtSetSystemInformation` (`MemoryPurgeStandbyList = 4`), `advapi32.AdjustTokenPrivileges` (`SeProfileSingleProcessPrivilege`).
 - **PyInstaller Command**:
   ```bash
   cd apps/boost_ram_optimizer
-  pyinstaller --noconfirm --onedir --windowed --uac-admin --name "BoostRAMOptimizer" --add-data "config.json;." --hidden-import "psutil" --hidden-import "pystray" --hidden-import "PIL" --hidden-import "customtkinter" main.py
+  pyinstaller --noconfirm --onefile --windowed --uac-admin --name "BoostRAMOptimizer" --add-data "config.json;." --hidden-import "psutil" --hidden-import "pystray" --hidden-import "PIL" --hidden-import "customtkinter" --hidden-import "win32event" --hidden-import "win32api" --hidden-import "win32gui" --hidden-import "win32con" main.py
   ```
-- **Output Executable**: `dist\BoostRAMOptimizer\BoostRAMOptimizer.exe`
+- **Output Executable**: `dist\BoostRAMOptimizer.exe`
 
 ### App 2: AutoBackup Copier (`apps/autobackup_license_hub/client/`)
-- **Key Features**: 24-hr delta comparison, locked-file retry backoff, hardware-locked HMAC-SHA256 licensing, telemetry heartbeat.
+- **Key Features**: Multi-folder pairs, 24-hr delta comparison, locked-file retry backoff, SHA-256 byte verification, rotating logs (`backup.log`), deterministic HWID generation, HMAC-SHA256 licensing with encrypted 72-hour offline grace cache, remote killswitch telemetry.
 - **PyInstaller Command**:
   ```bash
   cd apps/autobackup_license_hub/client
@@ -122,20 +124,20 @@ Each application in the `apps/` folder includes a standalone `build_exe.bat` fil
 - **Output Executable**: `dist\AutoBackupCopier.exe`
 
 ### App 3: Date Changer Utility (`apps/date_changer/`)
-- **Key Win32 APIs**: `kernel32.CreateFileW` (`FILE_WRITE_ATTRIBUTES`, `FILE_FLAG_BACKUP_SEMANTICS`), `kernel32.SetFileTime`, `kernel32.SetLocalTime`.
+- **Key Win32 APIs**: `win32file.CreateFile` (`GENERIC_READ | GENERIC_WRITE`, `FILE_FLAG_BACKUP_SEMANTICS`), read-only attribute unmasking and restoration, `win32file.SetFileTime`, `win32api.SetLocalTime` with safety bounds.
 - **PyInstaller Command**:
   ```bash
   cd apps/date_changer
-  pyinstaller --noconfirm --onefile --windowed --name "DateChangerUtility" --add-data "config.json;." --hidden-import "customtkinter" main.py
+  pyinstaller --noconfirm --onefile --windowed --name "DateChangerUtility" --add-data "config.json;." --hidden-import "customtkinter" --hidden-import "win32file" --hidden-import "win32api" --hidden-import "win32con" main.py
   ```
 - **Output Executable**: `dist\DateChangerUtility.exe`
 
 ### App 4: Sticker Printing Software (`apps/sticker_printer/`)
-- **Key Features**: Dual MS SQL / Excel loader, Code128 barcode rendering with Pillow, `win32print` spooling.
+- **Key Features**: Dual MS SQL (`EXEC Sel_GetBoxStickerData @InvoiceNo=?`) and Excel (`pandas` / `openpyxl`) ingestion, Code128 barcode generation, auto-wrapped part descriptions, box count highlight (`Box 1 of 5`), `win32print` / `win32ui` direct GDI spooling.
 - **PyInstaller Command**:
   ```bash
   cd apps/sticker_printer
-  pyinstaller --noconfirm --onefile --windowed --name "StickerPrinter" --add-data "config.json;." --add-data "sample_stickers.xlsx;." --hidden-import "openpyxl" --hidden-import "barcode" --hidden-import "PIL" --hidden-import "pyodbc" --hidden-import "customtkinter" main.py
+  pyinstaller --noconfirm --onefile --windowed --name "StickerPrinter" --add-data "config.json;." --add-data "sample_stickers.xlsx;." --hidden-import "openpyxl" --hidden-import "pandas" --hidden-import "barcode" --hidden-import "PIL" --hidden-import "pyodbc" --hidden-import "win32print" --hidden-import "win32ui" --hidden-import "customtkinter" main.py
   ```
 - **Output Executable**: `dist\StickerPrinter.exe`
 
@@ -143,14 +145,15 @@ Each application in the `apps/` folder includes a standalone `build_exe.bat` fil
 
 ## ☁️ Central License Hub - PythonAnywhere Deployment
 The license portal (`apps/autobackup_license_hub/server/`) runs on PythonAnywhere:
-1. In the PythonAnywhere dashboard, create a Python 3.10 virtual environment and install `flask requests`.
-2. Map the WSGI configuration file to `apps/autobackup_license_hub/server/wsgi.py`.
-3. Reload the web app to manage licenses, trigger instant remote killswitches, and reconcile incoming UPI bank SMS alerts.
+1. In the PythonAnywhere dashboard, create a Python 3.10 virtual environment and run `pip install -r requirements.txt`.
+2. Configure the WSGI file to load `apps/autobackup_license_hub/server/wsgi.py`.
+3. Open the web dashboard to manage customer machines, issue HMAC-SHA256 licenses, activate immediate remote killswitches, and reconcile incoming UPI payment alerts.
 
 ---
 
 ## 📬 Contact & Inquiries
 - **Digvijay Satappa Pankar**
 - **Email:** [digvijaypankar73@gmail.com](mailto:digvijaypankar73@gmail.com)
-- **Phone:** +91 9922193414
+- **Phone:** [+91 9922193414](tel:+919922193414)
 - **Current Position:** Software Developer at Compserv Consultants Pvt. Ltd. (Since Jan 2024)
+- **GitHub:** [https://github.com/digvijaypankar](https://github.com/digvijaypankar)
