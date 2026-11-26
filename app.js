@@ -5,152 +5,135 @@
 
 // Project Technical Specifications Database
 const projectSpecs = {
+  'webtoapp-studio': {
+    title: 'WebToApp Studio',
+    category: 'Desktop .EXE Tool (Windows)',
+    version: 'Windows app • build required',
+    license: 'MIT Open Source',
+    github: 'https://github.com/digvijaypankar/WebToApp-Studio',
+    download: 'https://github.com/digvijaypankar/WebToApp-Studio/releases',
+    downloadLabel: 'Releases (no .exe yet)',
+    summary: 'Desktop tool to package any responsive website into a native Android APK (and optional iOS Xcode project). Handles environment setup, Capacitor scaffolding, icon generation, and Gradle builds in one window.',
+    highlights: [
+      'Automatic environment bootstrapper for Node.js, npm, Java JDK 17 (via winget), and Android Command-Line Tools in C:\\Android',
+      'Simple Paste URL -> Preview -> Build & Download APK workflow with auto-populated Package ID',
+      'Pre-wired WebRTC camera (getUserMedia), file upload capture, and QR/barcode scanner runtime permissions',
+      'Responsive tablet and foldable support plus built-in offline retry fallback screen',
+      'Pillow-based batch icon generator for all Android mipmap densities and iOS AppIcon sets'
+    ],
+    techStack: ['Python 3', 'Tkinter / ttk', 'Capacitor', 'Android SDK', 'Gradle', 'Java JDK 17', 'Pillow', 'PyInstaller'],
+    buildCmd: 'pyinstaller --noconfirm --clean --onefile --windowed --name "WebToAppBuilder" --collect-all PIL main.py'
+  },
   'boost-ram': {
     title: 'Boost & RAM Free Software',
     category: 'Desktop .EXE Tool (Windows)',
-    version: 'v1.2.0 Standalone Executable',
-    license: 'Enterprise Open Architecture',
-    github: 'https://github.com/digvijaypankar/Boost-RAM-Optimizer',
-    download: 'https://github.com/digvijaypankar/Boost-RAM-Optimizer/releases/latest',
-    summary: 'A clean, zero-unsafe-driver Windows PC Optimizer modeled after Microsoft PC Manager. Employs native Win32/Ctypes memory trimming and NTDLL standby cache purging to reclaim inactive RAM without third-party kernel drivers. Features a single-instance Win32 mutex and pystray tray controls.',
+    version: 'Windows app • build required',
+    license: 'Open Source',
+    github: 'https://github.com/digvijaypankar/Free-RAM',
+    download: 'https://github.com/digvijaypankar/Free-RAM/releases',
+    downloadLabel: 'Releases (no .exe yet)',
+    summary: 'Windows PC optimizer inspired by Microsoft PC Manager. Uses native Win32 ctypes calls to trim process working sets and purge standby RAM without third-party kernel drivers.',
     highlights: [
-      'Single-Instance Mutex enforcement via win32event.CreateMutex bringing existing window forward',
-      'Native Working Set Trimming via psapi.EmptyWorkingSet / kernel32.SetProcessWorkingSetSize(-1, -1)',
-      'Standby RAM Cache Purge using ntdll.NtSetSystemInformation (MemoryPurgeStandbyList = 4) with privilege elevation (SeProfileSingleProcessPrivilege, SeIncreaseQuotaPrivilege)',
-      'Auto-Boost Trigger polling every 3s at >75% RAM with 60-second anti-thrashing cooldown',
-      'Deep Disk Cleanup for %TEMP%, C:\\Windows\\Temp, Prefetch, Thumbnails, and Crash Dumps with locked-file bypass',
-      'CustomTkinter Dark Theme GUI with live C: drive storage gauge & pystray system tray daemon with live RAM % tooltip'
+      'Working set trimming via psapi.EmptyWorkingSet and kernel32.SetProcessWorkingSetSize(-1, -1)',
+      'Standby RAM purge using ntdll.NtSetSystemInformation (MemoryPurgeStandbyList = 4) when running as Administrator',
+      'Skips critical Windows system processes (System, csrss.exe, smss.exe, lsass.exe, wininit.exe, etc.)',
+      'Auto-boost monitor polling every 3s at >75% RAM with a 60-second cooldown',
+      'Deep disk cleanup for %TEMP%, C:\\Windows\\Temp, Prefetch, Thumbnail Cache, and Crash Dumps',
+      'CustomTkinter UI with Local Disk (C:) gauge, pystray system tray icon, and Windows startup toggle'
     ],
-    techStack: ['Python 3 (32/64-bit)', 'ctypes (Win32 API)', 'win32event', 'psapi.dll', 'advapi32.dll', 'ntdll.dll', 'CustomTkinter', 'pystray', 'PyInstaller'],
-    buildCmd: 'pyinstaller --noconfirm --onefile --windowed --uac-admin --name "BoostRAMOptimizer" main.py'
+    techStack: ['Python 3', 'ctypes (Win32 API)', 'psapi.dll', 'advapi32.dll', 'ntdll.dll', 'CustomTkinter', 'pystray', 'PyInstaller'],
+    buildCmd: 'pyinstaller WindowsPCOptimizer.spec --noconfirm --clean'
   },
   'autobackup-hub': {
-    title: 'AutoBackup Copier & Central License Hub',
-    category: 'Desktop .EXE + Enterprise SaaS Hub',
-    version: 'v2.1.0 Client + Central Portal',
+    title: 'AutoBackup Copier',
+    category: 'Desktop .EXE Tool (Windows)',
+    version: 'Windows app • build required',
     license: 'Hardware-Locked Commercial',
-    github: 'https://github.com/digvijaypankar/AutoBackup-Copier',
-    download: 'https://github.com/digvijaypankar/AutoBackup-Copier/releases/latest',
-    summary: 'Automated 24-hour delta backup client paired with an online Flask/SQLite licensing server. Enforces hardware-locked HMAC-SHA256 licenses with 72-hour offline grace, remote killswitches, multi-folder sync, and automated bank SMS payment reconciliation for UPI.',
+    github: 'https://github.com/digvijaypankar/AutoBackupSoftware',
+    download: 'https://github.com/digvijaypankar/AutoBackupSoftware/releases',
+    downloadLabel: 'Releases (no .exe yet)',
+    summary: 'Windows backup utility for manual and scheduled copies, with file and date filters, folder or ZIP output, optional retention cleanup, and local run logs.',
     highlights: [
-      'Multi-folder pair delta synchronization comparing file timestamps and byte sizes with retry on locked files',
-      'Hardware ID generation hashing Motherboard UUID, CPU ID, and Volume Serial Number',
-      'HMAC-SHA256 signature verification preventing key tampering with encrypted 72-hr offline grace token',
-      'Remote telemetry & instant killswitch revocation synced with central PythonAnywhere portal',
-      'Automated bank SMS parser extracting UPI UTR reference numbers and amounts for zero-friction approvals',
-      'Rotating local logs and optional SHA-256 integrity verification'
+      'Run a backup manually or use a saved Windows Task Scheduler schedule',
+      'Filter files by extension and modification date, or include all matching files',
+      'Keep the folder structure or create ZIP archives, with optional retention cleanup',
+      'Store backup settings and run logs locally alongside the application'
     ],
-    techStack: ['Python 3', 'Flask', 'SQLite3', 'HMAC-SHA256', 'hashlib', 'requests', 'CustomTkinter', 'PythonAnywhere WSGI', 'PyInstaller'],
-    buildCmd: 'pyinstaller --noconfirm --onefile --windowed --name "AutoBackupCopier" client/main.py'
+    techStack: ['Python 3', 'Tkinter', 'Windows Task Scheduler', 'ZIP', 'PyInstaller'],
+    buildCmd: 'pyinstaller AutoBackupCopier.spec --noconfirm --clean'
   },
   'date-changer': {
     title: 'Date Changer Utility',
     category: 'Desktop .EXE Tool (Windows)',
-    version: 'v1.1.0 Standalone Executable',
+    version: 'Windows app • build required',
     license: 'MIT Open Source',
     github: 'https://github.com/digvijaypankar/Date-Changer-Utility',
-    download: 'https://github.com/digvijaypankar/Date-Changer-Utility/releases/latest',
-    summary: 'Precision Windows file & directory timestamp modifier. Allows batch inspection and granular updating of Created, Modified, and Accessed timestamps via win32file.SetFileTime with read-only attribute bypass and a guarded system clock adjustment mode.',
+    download: 'https://github.com/digvijaypankar/Date-Changer-Utility/releases',
+    downloadLabel: 'Releases (no .exe yet)',
+    summary: 'A small Windows desktop utility to inspect a file or folder and selectively update its Created, Modified, and Accessed timestamps with a before/after preview.',
     highlights: [
-      'Native Windows API win32file.CreateFile with FILE_WRITE_ATTRIBUTES + FILE_FLAG_BACKUP_SEMANTICS',
-      'Granular control to update Created (ctime), Modified (mtime), or Accessed (atime) individually or in bulk',
-      'Temporary read-only attribute bypass and automatic restoration after timestamp write',
-      'Presets: "Touch Now", "Match Modified to Created", "Match Created to Modified", "Offset (+/- N Days)", and custom date picker',
-      'Recursive subfolder traversal with safety exception handling for read-only and locked files',
-      'Guarded system clock adjustment tab with explicit double-confirmation modal warning'
+      'Preview current and target values for all three timestamps before applying changes',
+      'Update selected timestamp fields while leaving unchecked fields untouched',
+      'Inspect one file or folder at a time; folder contents are not changed recursively',
+      'Uses the Windows file handle API and reports permission or sharing errors'
     ],
-    techStack: ['Python 3', 'pywin32', 'win32file', 'CustomTkinter', 'NTFS Timestamps', 'datetime', 'PyInstaller'],
-    buildCmd: 'pyinstaller --noconfirm --onefile --windowed --name "DateChangerUtility" main.py'
+    techStack: ['Python 3', 'Tkinter', 'ctypes / Win32 API', 'Windows timestamps', 'PyInstaller'],
+    buildCmd: 'pyinstaller --noconfirm --clean --onefile --windowed --name DateChangerUtility --add-data "config.json;." main.py'
   },
   'sticker-printer': {
     title: 'Sticker Printing Software',
-    category: 'Industrial Desktop .EXE Tool',
-    version: 'v2.0.0 Production Tool',
-    license: 'Enterprise Proprietary',
-    github: 'https://github.com/digvijaypankar/Sticker-Printing-Software',
-    download: 'https://github.com/digvijaypankar/Sticker-Printing-Software/releases/latest',
-    summary: 'High-density box label and barcode printing desktop software for warehouse shipping and manufacturing dispatch. Connects directly to MS SQL Server stored procedures or Excel workbooks with win32print GDI spooling.',
+    category: 'Desktop .EXE Tool (Windows)',
+    version: 'Windows app • build required',
+    license: 'Enterprise Tool',
+    github: 'https://github.com/digvijaypankar/StickerPrintingSoftware',
+    download: 'https://github.com/digvijaypankar/StickerPrintingSoftware/releases',
+    downloadLabel: 'Releases (no .exe yet)',
+    summary: 'Warehouse dispatch sticker and barcode label printer for manufacturing lines. Connects to MS SQL Server stored procedures or Excel sheets, renders Code 128 barcodes with a live 203 DPI preview, and prints via Windows GDI or ReportLab PDF.',
     highlights: [
-      'Dual data ingestion: Direct MS SQL Server stored procedure query (EXEC Sel_GetBoxStickerData) via pyodbc AND Excel (.xlsx/.xls)',
-      'High-resolution Code128 barcode generation with human-readable text and verification check-digits',
-      'Standardized box label template: Barcode, Item Code, Item Name (auto-wrapped), Quantity, Box Count (Box 1 of 5), Invoice No, Batch Date',
-      'Real-time label visual rendering preview in the GUI before sending to print spooler',
-      'Direct silent printing communicating with Windows label printers (TSC, Zebra, thermal printers) via win32print + win32ui'
+      'Dual data source: live MS SQL Server stored procedure (usp_GetRecentDirectSaleInvoices) via pyodbc and Excel (.xlsx) import',
+      'Interactive data table with row checkboxes, search filter, and portable db_config.json settings dialog',
+      'Code 128 barcode generation encoding Item Code or Invoice Number across standard thermal label sizes',
+      'Live 203 DPI preview canvas with batch pagination before printing',
+      'Direct Windows GDI thermal printing (win32ui / win32print) plus multi-page ReportLab PDF export'
     ],
-    techStack: ['Python 3', 'MS SQL Server (pyodbc)', 'pandas', 'openpyxl', 'python-barcode', 'Pillow (PIL)', 'win32print', 'CustomTkinter'],
-    buildCmd: 'pyinstaller --noconfirm --onefile --windowed --name "StickerPrinter" main.py'
-  },
-  'file-copier': {
-    title: 'Custom File Copier',
-    category: 'Desktop .EXE Utility',
-    version: 'v1.0.0 Open Source',
-    license: 'MIT',
-    github: 'https://github.com/digvijaypankar/Custom-file-copier',
-    download: 'https://github.com/digvijaypankar/Custom-file-copier/releases/latest',
-    summary: 'Fast multi-threaded file filter and migration utility. Recursively scans enterprise directories to extract and copy files matching custom date ranges and specific file extension filters while preserving source directory structure.',
-    highlights: [
-      'Filter files by modification or creation date ranges (from date to date)',
-      'Whitelist multiple extensions (e.g., .pdf, .docx, .sql, .bak, .xlsx)',
-      'Preserve original directory hierarchy at destination root',
-      'Multi-threaded progress tracking and checksum verification',
-      'Detailed transfer report with skipped/failed item diagnostics'
-    ],
-    techStack: ['Python 3', 'Tkinter', 'shutil', 'pathlib', 'datetime', 'hashlib', 'PyInstaller'],
-    buildCmd: 'pyinstaller --noconfirm --onefile --windowed --name "CustomFileCopier" main.py'
-  },
-  'inventory-system': {
-    title: 'Small Inventory System',
-    category: 'Full-Stack Enterprise Web Application',
-    version: 'v1.0.0 Production',
-    license: 'MIT Open Source',
-    github: 'https://github.com/digvijaypankar/Small-Inventory-System',
-    download: 'https://digvijaypankar.github.io/Small-Inventory-System',
-    summary: 'Lightweight web inventory and stock control system for small and medium enterprises. Handles product cataloging, automated stock alert thresholds, vendor directories, and sales reporting.',
-    highlights: [
-      'Real-time SKU cataloging with unit price, stock in hand, and reorder levels',
-      'Automated visual warning badges when stock falls below critical thresholds',
-      'Supplier directory linked to purchase orders and receipt tracking',
-      'RESTful endpoints for stock additions, issues, and adjustments',
-      'Exportable CSV transaction logs for monthly audits'
-    ],
-    techStack: ['Python', 'Flask', 'SQLite3', 'HTML5', 'CSS3', 'Bootstrap 5', 'JavaScript', 'Jinja2'],
-    buildCmd: 'python -m flask run (or containerized gunicorn)'
+    techStack: ['Python 3', 'MS SQL Server (pyodbc)', 'pandas', 'openpyxl', 'python-barcode', 'Pillow', 'ReportLab', 'win32print', 'CustomTkinter'],
+    buildCmd: 'pyinstaller StickerPrintingSoftware.spec --noconfirm --clean'
   },
   'face-attendance': {
     title: 'Face Detection Attendance System',
-    category: 'Computer Vision & AI Desktop Tool',
-    version: 'v1.0.0 CV2 Engine',
-    license: 'Academic / Open Source',
-    github: 'https://github.com/digvijaypankar/Face-Detection-Attendance',
-    download: 'https://github.com/digvijaypankar/Face-Detection-Attendance/releases/latest',
-    summary: 'Contactless automated attendance recording system utilizing OpenCV face detection and recognition. Automatically clocks in users in real-time and logs clean timestamped attendance sheets in Excel.',
+    category: 'Computer Vision & SQL Server',
+    version: 'OpenCV LBPH + SQL',
+    license: 'Open Source',
+    github: 'https://github.com/digvijaypankar/FaceDetection-Attendance',
+    download: 'https://github.com/digvijaypankar/FaceDetection-Attendance/releases',
+    downloadLabel: 'Releases (no .exe yet)',
+    summary: 'Real-time face detection and recognition attendance logger using Python, OpenCV (Haar Cascades & LBPH recognizer), and MS SQL Server (FaceAttendanceDB via pyodbc).',
     highlights: [
-      'Real-time webcam video stream analysis with Haar-Cascade / LBPH recognizers',
-      'Face bounding box tracking and confidence score matching',
-      'Automated attendance logging in Excel using Pandas with duplicate prevention logic',
-      'Interactive enrollment GUI to capture and train new faces in seconds',
-      'Daily attendance summary reports with in/out timestamps'
+      'Dataset capture script (capture_dataset.py) and LBPH model trainer (trainer.yml + labels.json)',
+      'Real-time webcam face detection using OpenCV Haar-Cascade classifiers',
+      'Direct MS SQL Server attendance logging via pyodbc (FaceAttendanceDB)',
+      'Duplicate check preventing multiple attendance entries on the same calendar date'
     ],
-    techStack: ['Python 3', 'OpenCV (cv2)', 'Pandas', 'openpyxl', 'Tkinter GUI', 'Numpy'],
-    buildCmd: 'pyinstaller --noconfirm --onedir --windowed --name "FaceAttendance" main.py'
+    techStack: ['Python 3', 'OpenCV (cv2)', 'LBPH Recognizer', 'MS SQL Server (pyodbc)', 'NumPy'],
+    buildCmd: 'python Face.py'
   },
   'home-automation': {
     title: 'Home Automation via Arduino & Bluetooth',
     category: 'Hardware, Embedded & IoT',
-    version: 'Hardware Prototype & Firmware',
+    version: 'Arduino Uno Sketch',
     license: 'Open Source Hardware',
-    github: 'https://github.com/digvijaypankar/Arduino-Bluetooth-Home-Automation',
-    download: 'https://github.com/digvijaypankar/Arduino-Bluetooth-Home-Automation',
-    summary: 'Microcontroller-based IoT smart appliance control system. Connects an Arduino Uno with an HC-05 Bluetooth module and an optocoupler-isolated relay board, controlled wirelessly from a smartphone.',
+    github: 'https://github.com/digvijaypankar/Home-Automation-Bluetooth',
+    download: 'https://github.com/digvijaypankar/Home-Automation-Bluetooth/blob/main/README.md',
+    downloadLabel: 'Wiring & Protocol',
+    summary: 'Arduino Uno + HC-05 Bluetooth relay control system with a 4-channel relay board and 9600-baud serial protocol. Relay outputs start off after every reset.',
     highlights: [
-      'Arduino Uno ATmega328P microcontroller running optimized C/C++ firmware',
-      'HC-05 Bluetooth transceiver module communicating via UART serial protocol at 9600 baud',
-      '4-Channel 5V relay module with optocoupler isolation for AC mains safety',
-      'Custom Android application UI sending serial command packets (ON/OFF)',
-      'Fail-safe state retention: preserves last known relay state upon power restoration'
+      'Arduino Uno (ATmega328P) C/C++ sketch using SoftwareSerial on pins 10/11 at 9600 baud',
+      '4-channel relay control with configurable Active-LOW / Active-HIGH logic',
+      'Relay outputs initialize to off after reset or power loss',
+      'Single-character serial command protocol (1-4 ON, A-D OFF, 9/0 Master ON/OFF, ? Status)'
     ],
-    techStack: ['Arduino (C/C++)', 'ATmega328P', 'HC-05 Bluetooth', 'UART Serial Protocol', 'Relay Electronics', 'Android APK'],
-    buildCmd: 'arduino-cli compile --fqbn arduino:avr:uno firmware.ino'
+    techStack: ['Arduino (C/C++)', 'ATmega328P', 'HC-05 Bluetooth', 'SoftwareSerial', '4-Ch Relay'],
+    buildCmd: 'arduino-cli compile --fqbn arduino:avr:uno .'
   }
 };
 
@@ -341,7 +324,7 @@ function initStatsCounter() {
             if (current >= target) {
               current = target;
               clearInterval(timer);
-              if (target === 2 || target === 8) {
+              if (target === 2 || target === 9) {
                 num.textContent = target + '+';
               } else if (target === 100) {
                 num.textContent = '100%';
@@ -415,7 +398,7 @@ window.openProjectModal = function(projectId) {
         <i class="fa-brands fa-github"></i> GitHub Repository
       </a>
       <a href="${spec.download}" class="btn btn-primary">
-        <i class="fa-solid fa-download"></i> Direct Download (.EXE / Release)
+        <i class="fa-solid fa-arrow-up-right-from-square"></i> ${spec.downloadLabel}
       </a>
     </div>
   `;

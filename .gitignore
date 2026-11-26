@@ -14,6 +14,11 @@ dist/
 *.spec
 *.exe
 
+# These legacy source mirrors are published from their own project repositories
+apps/
+date_changer_utility/
+home_automation_bluetooth/
+
 # Databases
 *.db
 *.sqlite3
