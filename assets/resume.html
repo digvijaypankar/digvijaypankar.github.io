@@ -19,13 +19,21 @@
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
+    html, body {
+      max-width: 100%;
+      overflow-x: clip;
+    }
+
     body {
       font-family: 'Inter', sans-serif;
       color: var(--text-dark);
       background: #f1f5f9;
-      line-height: 1.5;
+      line-height: 1.55;
       padding: 2rem 1rem;
+      overflow-wrap: break-word;
     }
+
+    code, .contact-item a { overflow-wrap: anywhere; }
 
     .resume-container {
       max-width: 860px;
@@ -175,6 +183,28 @@
     .project-header { display: flex; justify-content: space-between; font-weight: 700; font-size: 0.92rem; }
     .project-desc { font-size: 0.88rem; color: var(--text-muted); margin-top: 0.2rem; }
 
+    @media (max-width: 767px) {
+      body { padding: 0.85rem; }
+      .resume-actions {
+        position: static;
+        flex-wrap: wrap;
+        justify-content: flex-start;
+        margin-bottom: 1rem;
+      }
+      .btn { min-height: 44px; }
+      .resume-container { padding: 1.5rem 1.25rem; border-radius: 6px; }
+      .name { font-size: 1.6rem; }
+      .title { font-size: 1rem; }
+      .skills-grid { grid-template-columns: 1fr; gap: 0.2rem; }
+      .skill-cat { margin-top: 0.65rem; }
+      .job-header, .edu-header, .project-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.2rem;
+      }
+      .contact-bar { gap: 0.5rem 1rem; }
+    }
+
     @media print {
       body { background: #fff; padding: 0; }
       .resume-container { box-shadow: none; padding: 1.5rem; width: 100%; max-width: 100%; }
@@ -196,7 +226,7 @@
       <div class="contact-bar">
         <div class="contact-item"><i class="fa-solid fa-location-dot"></i> Kolhapur, Maharashtra, India</div>
         <div class="contact-item"><i class="fa-solid fa-phone"></i> +91 9922193414</div>
-        <div class="contact-item"><i class="fa-solid fa-envelope"></i> <a href="mailto:digvijaypankar73@gmail.com">digvijaypankar73@gmail.com</a></div>
+        <div class="contact-item"><i class="fa-solid fa-envelope"></i> <a href="mailto:pankardigvijay@gmail.com">pankardigvijay@gmail.com</a></div>
         <div class="contact-item"><i class="fa-brands fa-github"></i> <a href="https://github.com/digvijaypankar" target="_blank" rel="noopener noreferrer">github.com/digvijaypankar</a></div>
       </div>
     </header>
@@ -205,7 +235,7 @@
     <section class="section">
       <h3 class="section-title"><i class="fa-solid fa-user"></i> Professional Summary</h3>
       <p>
-        Results-driven Full-Stack Software Developer with 2+ years of enterprise engineering experience at Compserv Consultants Pvt. Ltd. Specialized in designing and maintaining critical enterprise ERP modules (Inward, Outward, Scrap Management, WIP Foundry &amp; Machine Shop, and Finance), fine-tuning complex MS SQL Server (2008 R2 / 2017) stored procedures, and creating automated Crystal Reports. Passionate low-level Windows systems engineer proficient with Win32 APIs, ctypes, psapi, single-instance mutexes, and hardware-locked HMAC-SHA256 licensing architectures.
+        Software developer at Compserv Consultants Pvt. Ltd. since January 2024. I build and maintain enterprise ERP modules (Inward, Outward, Scrap Management, WIP Foundry &amp; Machine Shop, and Finance) with C#, VB.NET, ASP.NET, MS SQL Server (2008 R2 / 2017), and Crystal Reports, and write standalone Python Windows utilities using Win32 APIs, PyInstaller, and HMAC-SHA256 licensing.
       </p>
     </section>
 

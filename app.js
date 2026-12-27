@@ -1,486 +1,494 @@
 /**
- * DIGVIJAY SATAPPA PANKAR - PORTFOLIO INTERACTION ENGINE (app.js)
- * Theme Switching, Filters, Search, Modals, Stats, & Clipboard Management
+ * Portfolio interactions: theme toggle, mobile nav, project filters/search,
+ * details modal, clipboard copy, and mailto contact form.
  */
 
-// Project Technical Specifications Database
+const CONTACT_EMAIL = 'pankardigvijay@gmail.com';
+
 const projectSpecs = {
-  'webtoapp-studio': {
-    title: 'WebToApp Studio',
-    category: 'Desktop .EXE Tool (Windows)',
-    version: 'Windows app • build required',
-    license: 'MIT Open Source',
-    github: 'https://github.com/digvijaypankar/WebToApp-Studio',
-    download: 'https://github.com/digvijaypankar/WebToApp-Studio/releases',
-    downloadLabel: 'Releases (no .exe yet)',
-    summary: 'Desktop tool to package any responsive website into a native Android APK (and optional iOS Xcode project). Handles environment setup, Capacitor scaffolding, icon generation, and Gradle builds in one window.',
+  'autobackup-hub': {
+    title: 'AutoBackup Copier & Central License Hub',
+    category: 'Desktop / Windows',
+    artifact: 'AutoBackupCopier.exe',
+    architecture: 'Python desktop client + Flask/SQLite server',
+    license: 'Commercial (hardware-locked)',
+    github: 'https://github.com/digvijaypankar/AutoBackupSoftware',
+    download: 'https://github.com/digvijaypankar/AutoBackupSoftware/releases',
+    downloadLabel: 'Releases',
+    summary: 'Windows backup utility for manual and scheduled folder copies, paired with an optional Flask/SQLite licensing server. Covers file/date filters, ZIP output, optional retention cleanup, and run logs.',
     highlights: [
-      'Automatic environment bootstrapper for Node.js, npm, Java JDK 17 (via winget), and Android Command-Line Tools in C:\\Android',
-      'Simple Paste URL -> Preview -> Build & Download APK workflow with auto-populated Package ID',
-      'Pre-wired WebRTC camera (getUserMedia), file upload capture, and QR/barcode scanner runtime permissions',
-      'Responsive tablet and foldable support plus built-in offline retry fallback screen',
-      'Pillow-based batch icon generator for all Android mipmap densities and iOS AppIcon sets'
+      'Manual runs or scheduled backups through Windows Task Scheduler',
+      'Folder-to-folder sync or ZIP archives with extension, date, and retention filters',
+      'Optional SHA-256 checks and locked-file retry logic with local rotating logs',
+      'Central Flask/SQLite server supporting HMAC-SHA256 machine-locked keys, offline grace tokens, and remote killswitch',
+      'UPI payment helper endpoint that parses bank SMS alerts to match UTR/RRN references'
     ],
-    techStack: ['Python 3', 'Tkinter / ttk', 'Capacitor', 'Android SDK', 'Gradle', 'Java JDK 17', 'Pillow', 'PyInstaller'],
-    buildCmd: 'pyinstaller --noconfirm --clean --onefile --windowed --name "WebToAppBuilder" --collect-all PIL main.py'
+    techStack: ['Python 3', 'Tkinter', 'Windows Task Scheduler', 'Flask', 'SQLite', 'HMAC-SHA256', 'PyInstaller'],
+    commandLabel: 'Build command',
+    buildCmd: 'pyinstaller AutoBackupCopier.spec --noconfirm --clean'
   },
   'boost-ram': {
     title: 'Boost & RAM Free Software',
-    category: 'Desktop .EXE Tool (Windows)',
-    version: 'Windows app • build required',
+    category: 'Desktop / Windows',
+    artifact: 'WindowsPCOptimizer.exe',
+    architecture: 'Win32 API via ctypes (no kernel drivers)',
     license: 'Open Source',
     github: 'https://github.com/digvijaypankar/Free-RAM',
     download: 'https://github.com/digvijaypankar/Free-RAM/releases',
-    downloadLabel: 'Releases (no .exe yet)',
-    summary: 'Windows PC optimizer inspired by Microsoft PC Manager. Uses native Win32 ctypes calls to trim process working sets and purge standby RAM without third-party kernel drivers.',
+    downloadLabel: 'Releases',
+    summary: 'Small Windows tray utility for clearing idle memory and temporary files using standard Win32 calls instead of third-party kernel drivers.',
     highlights: [
-      'Working set trimming via psapi.EmptyWorkingSet and kernel32.SetProcessWorkingSetSize(-1, -1)',
-      'Standby RAM purge using ntdll.NtSetSystemInformation (MemoryPurgeStandbyList = 4) when running as Administrator',
-      'Skips critical Windows system processes (System, csrss.exe, smss.exe, lsass.exe, wininit.exe, etc.)',
-      'Auto-boost monitor polling every 3s at >75% RAM with a 60-second cooldown',
-      'Deep disk cleanup for %TEMP%, C:\\Windows\\Temp, Prefetch, Thumbnail Cache, and Crash Dumps',
-      'CustomTkinter UI with Local Disk (C:) gauge, pystray system tray icon, and Windows startup toggle'
+      'Trims idle process working sets via psapi.EmptyWorkingSet and kernel32.SetProcessWorkingSetSize(-1, -1)',
+      'Optional standby RAM purge via ntdll.NtSetSystemInformation when launched as Administrator',
+      'Skips critical system processes (System, csrss.exe, smss.exe, lsass.exe, wininit.exe, etc.)',
+      'Optional auto-trim when RAM crosses 75%, with a 60-second cooldown',
+      'Disk cleanup for %TEMP%, C:\\Windows\\Temp, Prefetch, thumbnail cache, and crash dumps'
     ],
-    techStack: ['Python 3', 'ctypes (Win32 API)', 'psapi.dll', 'advapi32.dll', 'ntdll.dll', 'CustomTkinter', 'pystray', 'PyInstaller'],
+    techStack: ['Python 3', 'ctypes', 'psapi.dll', 'advapi32.dll', 'ntdll.dll', 'CustomTkinter', 'pystray', 'PyInstaller'],
+    commandLabel: 'Build command',
     buildCmd: 'pyinstaller WindowsPCOptimizer.spec --noconfirm --clean'
   },
-  'autobackup-hub': {
-    title: 'AutoBackup Copier',
-    category: 'Desktop .EXE Tool (Windows)',
-    version: 'Windows app • build required',
-    license: 'Hardware-Locked Commercial',
-    github: 'https://github.com/digvijaypankar/AutoBackupSoftware',
-    download: 'https://github.com/digvijaypankar/AutoBackupSoftware/releases',
-    downloadLabel: 'Releases (no .exe yet)',
-    summary: 'Windows backup utility for manual and scheduled copies, with file and date filters, folder or ZIP output, optional retention cleanup, and local run logs.',
+  'webtoapp-studio': {
+    title: 'WebToApp Studio',
+    category: 'Desktop / Windows',
+    artifact: 'WebToAppBuilder.exe',
+    architecture: 'Python GUI wrapper around Capacitor & Gradle',
+    license: 'MIT License',
+    github: 'https://github.com/digvijaypankar/WebToApp-Studio',
+    download: 'https://github.com/digvijaypankar/WebToApp-Studio/releases',
+    downloadLabel: 'Releases',
+    summary: 'Desktop tool that wraps a responsive website URL into an Android APK (and optionally an iOS Xcode project). Handles setup checks, Capacitor scaffolding, icon resizing, and Gradle builds in one window.',
     highlights: [
-      'Run a backup manually or use a saved Windows Task Scheduler schedule',
-      'Filter files by extension and modification date, or include all matching files',
-      'Keep the folder structure or create ZIP archives, with optional retention cleanup',
-      'Store backup settings and run logs locally alongside the application'
+      'Checks and installs Node.js, npm, JDK 17 (via winget), and Android command-line tools under C:\\Android',
+      'Paste URL, preview, and build APK workflow with automatic Package ID generation',
+      'Adds WebRTC camera (getUserMedia), file upload, and QR/barcode scanner permissions',
+      'Includes an offline fallback screen with retry support',
+      'Generates Android mipmap and iOS AppIcon sizes with Pillow'
     ],
-    techStack: ['Python 3', 'Tkinter', 'Windows Task Scheduler', 'ZIP', 'PyInstaller'],
-    buildCmd: 'pyinstaller AutoBackupCopier.spec --noconfirm --clean'
-  },
-  'date-changer': {
-    title: 'Date Changer Utility',
-    category: 'Desktop .EXE Tool (Windows)',
-    version: 'Windows app • build required',
-    license: 'MIT Open Source',
-    github: 'https://github.com/digvijaypankar/Date-Changer-Utility',
-    download: 'https://github.com/digvijaypankar/Date-Changer-Utility/releases',
-    downloadLabel: 'Releases (no .exe yet)',
-    summary: 'A small Windows desktop utility to inspect a file or folder and selectively update its Created, Modified, and Accessed timestamps with a before/after preview.',
-    highlights: [
-      'Preview current and target values for all three timestamps before applying changes',
-      'Update selected timestamp fields while leaving unchecked fields untouched',
-      'Inspect one file or folder at a time; folder contents are not changed recursively',
-      'Uses the Windows file handle API and reports permission or sharing errors'
-    ],
-    techStack: ['Python 3', 'Tkinter', 'ctypes / Win32 API', 'Windows timestamps', 'PyInstaller'],
-    buildCmd: 'pyinstaller --noconfirm --clean --onefile --windowed --name DateChangerUtility --add-data "config.json;." main.py'
+    techStack: ['Python 3', 'Tkinter / ttk', 'Capacitor', 'Android SDK', 'Gradle', 'Java JDK 17', 'Pillow', 'PyInstaller'],
+    commandLabel: 'Build command',
+    buildCmd: 'pyinstaller --noconfirm --clean --onefile --windowed --name "WebToAppBuilder" --collect-all PIL main.py'
   },
   'sticker-printer': {
     title: 'Sticker Printing Software',
-    category: 'Desktop .EXE Tool (Windows)',
-    version: 'Windows app • build required',
-    license: 'Enterprise Tool',
+    category: 'Desktop / Windows',
+    artifact: 'WarehouseStickerPrinter.exe',
+    architecture: 'Win32 GDI printing + SQL Server / Excel input',
+    license: 'Internal / Enterprise Tool',
     github: 'https://github.com/digvijaypankar/StickerPrintingSoftware',
     download: 'https://github.com/digvijaypankar/StickerPrintingSoftware/releases',
-    downloadLabel: 'Releases (no .exe yet)',
-    summary: 'Warehouse dispatch sticker and barcode label printer for manufacturing lines. Connects to MS SQL Server stored procedures or Excel sheets, renders Code 128 barcodes with a live 203 DPI preview, and prints via Windows GDI or ReportLab PDF.',
+    downloadLabel: 'Releases',
+    summary: 'Dispatch label and Code 128 barcode printer built for warehouse staff. Pulls invoice items from SQL Server stored procedures or Excel files, previews labels at 203 DPI, and prints directly through Windows GDI or PDF.',
     highlights: [
-      'Dual data source: live MS SQL Server stored procedure (usp_GetRecentDirectSaleInvoices) via pyodbc and Excel (.xlsx) import',
-      'Interactive data table with row checkboxes, search filter, and portable db_config.json settings dialog',
-      'Code 128 barcode generation encoding Item Code or Invoice Number across standard thermal label sizes',
-      'Live 203 DPI preview canvas with batch pagination before printing',
-      'Direct Windows GDI thermal printing (win32ui / win32print) plus multi-page ReportLab PDF export'
+      'Reads from MS SQL Server stored procedure (usp_GetRecentDirectSaleInvoices) via pyodbc or from .xlsx files',
+      'Searchable item table with row selection checkboxes and a local db_config.json settings dialog',
+      'Generates Code 128 barcodes for item codes or invoice numbers across thermal label sizes',
+      'Live 203 DPI preview with pagination before sending a batch to the printer',
+      'Direct thermal printing via win32print / win32ui plus multi-page PDF export using ReportLab'
     ],
-    techStack: ['Python 3', 'MS SQL Server (pyodbc)', 'pandas', 'openpyxl', 'python-barcode', 'Pillow', 'ReportLab', 'win32print', 'CustomTkinter'],
+    techStack: ['Python 3', 'MS SQL Server', 'pyodbc', 'pandas', 'openpyxl', 'python-barcode', 'Pillow', 'ReportLab', 'win32print', 'CustomTkinter'],
+    commandLabel: 'Build command',
     buildCmd: 'pyinstaller StickerPrintingSoftware.spec --noconfirm --clean'
+  },
+  'date-changer': {
+    title: 'Date Changer Utility',
+    category: 'Desktop / Windows',
+    artifact: 'DateChangerUtility.exe',
+    architecture: 'Single-item NTFS timestamp editor (Win32 API)',
+    license: 'MIT License',
+    github: 'https://github.com/digvijaypankar/Date-Changer-Utility',
+    download: 'https://github.com/digvijaypankar/Date-Changer-Utility/releases',
+    downloadLabel: 'Releases',
+    summary: 'Small Windows tool for inspecting one file or folder and changing only the Created, Modified, or Accessed timestamps you pick, with a before/after preview.',
+    highlights: [
+      'Shows current and target values for all three timestamps before applying changes',
+      'Updates only checked fields and leaves everything else untouched',
+      'Operates on one file or folder at a time without modifying folder contents recursively',
+      'Calls the Windows file handle API directly and surfaces permission or sharing errors'
+    ],
+    techStack: ['Python 3', 'Tkinter', 'ctypes', 'Win32 API', 'PyInstaller'],
+    commandLabel: 'Build command',
+    buildCmd: 'pyinstaller --noconfirm --clean --onefile --windowed --name DateChangerUtility --add-data "config.json;." main.py'
+  },
+  'file-copier': {
+    title: 'Custom File Copier',
+    category: 'Desktop / Windows',
+    artifact: 'CustomFileCopier.exe',
+    architecture: 'Python file traversal & copy utility',
+    license: 'MIT License',
+    github: 'https://github.com/digvijaypankar/Custom-file-copier',
+    download: 'https://github.com/digvijaypankar/Custom-file-copier/releases/latest',
+    downloadLabel: 'Releases',
+    summary: 'Copies matching files out of large nested folders based on date ranges and extension filters while keeping the original directory layout.',
+    highlights: [
+      'Filter by Created or Modified date range (from date to date)',
+      'Allow specific file extensions such as .pdf, .docx, .sql, .bak, or .xlsx',
+      'Preserves the source folder hierarchy under the destination directory',
+      'Progress tracking with optional checksum checks and a report of skipped or failed files'
+    ],
+    techStack: ['Python 3', 'Tkinter', 'pathlib', 'shutil', 'datetime', 'hashlib', 'PyInstaller'],
+    commandLabel: 'Build command',
+    buildCmd: 'pyinstaller --noconfirm --onefile --windowed --name "CustomFileCopier" main.py'
+  },
+  'inventory-system': {
+    title: 'Small Inventory System',
+    category: 'Web Application',
+    artifact: 'Flask + SQLite',
+    architecture: 'Server-rendered Flask app with SQLite',
+    license: 'MIT License',
+    github: 'https://github.com/digvijaypankar/Small-Inventory-System',
+    download: 'https://digvijaypankar.github.io/Small-Inventory-System',
+    downloadLabel: 'Live demo',
+    summary: 'Lightweight web app for small businesses to track products, low-stock thresholds, suppliers, and purchase orders with CSV export.',
+    highlights: [
+      'SKU catalog with unit price, stock on hand, and reorder levels',
+      'Flags items that drop below their reorder threshold',
+      'Supplier directory linked to purchase orders and incoming stock entries',
+      'Endpoints for stock additions, issues, and adjustments',
+      'CSV export of transaction logs for monthly checks'
+    ],
+    techStack: ['Python', 'Flask', 'SQLite3', 'HTML5', 'CSS3', 'Bootstrap 5', 'JavaScript', 'Jinja2'],
+    commandLabel: 'Run command',
+    buildCmd: 'python -m flask run'
   },
   'face-attendance': {
     title: 'Face Detection Attendance System',
-    category: 'Computer Vision & SQL Server',
-    version: 'OpenCV LBPH + SQL',
+    category: 'Hardware & Computer Vision',
+    artifact: 'Python source',
+    architecture: 'OpenCV webcam script + MS SQL Server',
     license: 'Open Source',
     github: 'https://github.com/digvijaypankar/FaceDetection-Attendance',
     download: 'https://github.com/digvijaypankar/FaceDetection-Attendance/releases',
-    downloadLabel: 'Releases (no .exe yet)',
-    summary: 'Real-time face detection and recognition attendance logger using Python, OpenCV (Haar Cascades & LBPH recognizer), and MS SQL Server (FaceAttendanceDB via pyodbc).',
+    downloadLabel: 'Releases',
+    summary: 'Real-time webcam attendance logger using OpenCV Haar Cascades and LBPH face recognition, saving attendance rows to MS SQL Server.',
     highlights: [
-      'Dataset capture script (capture_dataset.py) and LBPH model trainer (trainer.yml + labels.json)',
-      'Real-time webcam face detection using OpenCV Haar-Cascade classifiers',
-      'Direct MS SQL Server attendance logging via pyodbc (FaceAttendanceDB)',
-      'Duplicate check preventing multiple attendance entries on the same calendar date'
+      'Dataset capture script (capture_dataset.py) and LBPH trainer producing trainer.yml and labels.json',
+      'Live webcam face detection via OpenCV Haar-Cascade classifiers',
+      'Logs attendance to MS SQL Server (FaceAttendanceDB) through pyodbc',
+      'Prevents duplicate entries for the same person on the same date'
     ],
-    techStack: ['Python 3', 'OpenCV (cv2)', 'LBPH Recognizer', 'MS SQL Server (pyodbc)', 'NumPy'],
+    techStack: ['Python 3', 'OpenCV (cv2)', 'LBPH Recognizer', 'MS SQL Server', 'pyodbc', 'NumPy'],
+    commandLabel: 'Run command',
     buildCmd: 'python Face.py'
   },
   'home-automation': {
-    title: 'Home Automation via Arduino & Bluetooth',
-    category: 'Hardware, Embedded & IoT',
-    version: 'Arduino Uno Sketch',
+    title: 'Home Automation Using Arduino and Bluetooth Control',
+    category: 'Hardware & Embedded',
+    artifact: 'Arduino sketch (.ino)',
+    architecture: 'ATmega328P microcontroller + HC-05 serial',
     license: 'Open Source Hardware',
     github: 'https://github.com/digvijaypankar/Home-Automation-Bluetooth',
     download: 'https://github.com/digvijaypankar/Home-Automation-Bluetooth/blob/main/README.md',
-    downloadLabel: 'Wiring & Protocol',
-    summary: 'Arduino Uno + HC-05 Bluetooth relay control system with a 4-channel relay board and 9600-baud serial protocol. Relay outputs start off after every reset.',
+    downloadLabel: 'Wiring & protocol',
+    summary: 'Arduino Uno sketch controlling a 4-channel relay board over an HC-05 Bluetooth module at 9600 baud. Relays always start off after a reset or power cut.',
     highlights: [
-      'Arduino Uno (ATmega328P) C/C++ sketch using SoftwareSerial on pins 10/11 at 9600 baud',
-      '4-channel relay control with configurable Active-LOW / Active-HIGH logic',
-      'Relay outputs initialize to off after reset or power loss',
-      'Single-character serial command protocol (1-4 ON, A-D OFF, 9/0 Master ON/OFF, ? Status)'
+      'Arduino Uno (ATmega328P) C/C++ sketch using SoftwareSerial on pins 10 and 11 at 9600 baud',
+      'Supports configurable Active-LOW or Active-HIGH 4-channel relay boards',
+      'Forces all relay outputs off on reset or power recovery',
+      'Single-character serial commands: 1-4 ON, A-D OFF, 9/0 all ON/OFF, ? status'
     ],
-    techStack: ['Arduino (C/C++)', 'ATmega328P', 'HC-05 Bluetooth', 'SoftwareSerial', '4-Ch Relay'],
+    techStack: ['Arduino (C/C++)', 'ATmega328P', 'HC-05 Bluetooth', 'SoftwareSerial', '4-Channel Relay'],
+    commandLabel: 'Compile command',
     buildCmd: 'arduino-cli compile --fqbn arduino:avr:uno .'
   }
 };
 
-// Initialize Application DOM Events
+let lastFocusedElement = null;
+
 document.addEventListener('DOMContentLoaded', () => {
   initTheme();
-  initNavbar();
-  initTypingEffect();
-  initProjectsFilter();
-  initSearch();
-  initStatsCounter();
+  initMobileNav();
+  updateFilterCounts();
+  initProjectFilters();
   initContactForm();
+  initModalEvents();
   updateFooterYear();
 });
 
-// Theme Management (Dark / Light Mode)
 function initTheme() {
-  const themeToggle = document.getElementById('themeToggle');
-  const themeIcon = document.getElementById('themeIcon');
-  const html = document.documentElement;
+  const toggleBtn = document.getElementById('themeToggle');
+  const label = document.getElementById('themeLabel');
+  const root = document.documentElement;
 
-  // Retrieve saved preference or default to dark
-  const savedTheme = localStorage.getItem('portfolio-theme') || 'dark';
-  html.setAttribute('data-theme', savedTheme);
-  updateThemeIcon(savedTheme, themeIcon);
-
-  if (themeToggle) {
-    themeToggle.addEventListener('click', () => {
-      const currentTheme = html.getAttribute('data-theme') || 'dark';
-      const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
-      html.setAttribute('data-theme', newTheme);
-      localStorage.setItem('portfolio-theme', newTheme);
-      updateThemeIcon(newTheme, themeIcon);
-      showToast(`Switched to ${newTheme === 'dark' ? 'Dark' : 'Light'} Mode`);
-    });
-  }
-}
-
-function updateThemeIcon(theme, iconEl) {
-  if (!iconEl) return;
-  if (theme === 'light') {
-    iconEl.className = 'fa-solid fa-moon';
-  } else {
-    iconEl.className = 'fa-solid fa-sun';
-  }
-}
-
-// Mobile Navbar Toggle
-function initNavbar() {
-  const menuToggle = document.getElementById('menuToggle');
-  const navLinks = document.getElementById('navLinks');
-  
-  if (menuToggle && navLinks) {
-    menuToggle.addEventListener('click', () => {
-      navLinks.classList.toggle('open');
-      const icon = menuToggle.querySelector('i');
-      if (navLinks.classList.contains('open')) {
-        icon.classList.remove('fa-bars');
-        icon.classList.add('fa-xmark');
-      } else {
-        icon.classList.remove('fa-xmark');
-        icon.classList.add('fa-bars');
-      }
-    });
-
-    // Close mobile nav when clicking a link
-    navLinks.querySelectorAll('a').forEach(link => {
-      link.addEventListener('click', () => {
-        navLinks.classList.remove('open');
-        const icon = menuToggle.querySelector('i');
-        icon.classList.remove('fa-xmark');
-        icon.classList.add('fa-bars');
-      });
-    });
-  }
-}
-
-// Typing Text Effect in Hero
-function initTypingEffect() {
-  const words = [
-    'Full-Stack Software Developer @ Compserv',
-    'Enterprise ERP Architect (Inward, Outward, Scrap, Foundry WIP)',
-    'MS SQL Server Performance Tuning & Stored Procedures',
-    'Windows Systems & Win32 Desktop Engineer'
-  ];
-  let wordIndex = 0;
-  let charIndex = 0;
-  let isDeleting = false;
-  const typingEl = document.getElementById('typingText');
-
-  if (!typingEl) return;
-
-  function type() {
-    const currentWord = words[wordIndex];
-    if (isDeleting) {
-      typingEl.textContent = currentWord.substring(0, charIndex - 1);
-      charIndex--;
-    } else {
-      typingEl.textContent = currentWord.substring(0, charIndex + 1);
-      charIndex++;
+  const syncLabel = () => {
+    const current = root.getAttribute('data-theme') || 'light';
+    if (label) label.textContent = current === 'dark' ? 'Light' : 'Dark';
+    if (toggleBtn) {
+      toggleBtn.setAttribute(
+        'aria-label',
+        current === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'
+      );
     }
+  };
 
-    let typeSpeed = isDeleting ? 30 : 65;
+  syncLabel();
 
-    if (!isDeleting && charIndex === currentWord.length) {
-      typeSpeed = 2200; // Pause at end of sentence
-      isDeleting = true;
-    } else if (isDeleting && charIndex === 0) {
-      isDeleting = false;
-      wordIndex = (wordIndex + 1) % words.length;
-      typeSpeed = 400; // Pause before typing next sentence
-    }
-
-    setTimeout(type, typeSpeed);
+  if (toggleBtn) {
+    toggleBtn.addEventListener('click', () => {
+      const current = root.getAttribute('data-theme') || 'light';
+      const next = current === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      localStorage.setItem('portfolio-theme', next);
+      syncLabel();
+    });
   }
-
-  type();
 }
 
-// Projects Filter Tabs
-function initProjectsFilter() {
-  const filterBtns = document.querySelectorAll('.filter-btn');
+function initMobileNav() {
+  const menuBtn = document.getElementById('menuToggle');
+  const menuLabel = document.getElementById('menuLabel');
+  const nav = document.getElementById('siteNav');
 
-  filterBtns.forEach(btn => {
-    btn.addEventListener('click', () => {
-      filterBtns.forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
+  if (!menuBtn || !nav) return;
 
-      const filterValue = btn.getAttribute('data-filter');
-      applyFilterAndSearch(filterValue, document.getElementById('projectSearch')?.value || '');
-    });
+  const closeMenu = () => {
+    nav.classList.remove('open');
+    menuBtn.setAttribute('aria-expanded', 'false');
+    if (menuLabel) menuLabel.textContent = 'Menu';
+  };
+
+  menuBtn.addEventListener('click', () => {
+    const isOpen = nav.classList.toggle('open');
+    menuBtn.setAttribute('aria-expanded', String(isOpen));
+    if (menuLabel) menuLabel.textContent = isOpen ? 'Close' : 'Menu';
+  });
+
+  nav.querySelectorAll('a').forEach((link) => {
+    link.addEventListener('click', closeMenu);
   });
 }
 
-// Search Filter
-function initSearch() {
+function updateFilterCounts() {
+  const rows = Array.from(document.querySelectorAll('.project-row'));
+  const counts = {
+    all: rows.length,
+    desktop: rows.filter((r) => r.dataset.category === 'desktop').length,
+    web: rows.filter((r) => r.dataset.category === 'web').length,
+    hardware: rows.filter((r) => r.dataset.category === 'hardware').length
+  };
+
+  const setCount = (id, value) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = String(value);
+  };
+
+  setCount('countAll', counts.all);
+  setCount('countDesktop', counts.desktop);
+  setCount('countWeb', counts.web);
+  setCount('countHardware', counts.hardware);
+}
+
+function initProjectFilters() {
+  const tabs = document.querySelectorAll('.filter-tab');
   const searchInput = document.getElementById('projectSearch');
-  if (!searchInput) return;
 
-  searchInput.addEventListener('input', (e) => {
-    const activeBtn = document.querySelector('.filter-btn.active');
-    const filterValue = activeBtn ? activeBtn.getAttribute('data-filter') : 'all';
-    applyFilterAndSearch(filterValue, e.target.value.toLowerCase().trim());
+  const getActiveCategory = () => {
+    const active = document.querySelector('.filter-tab.active');
+    return active ? active.dataset.filter : 'all';
+  };
+
+  tabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+      tabs.forEach((t) => {
+        t.classList.remove('active');
+        t.setAttribute('aria-selected', 'false');
+      });
+      tab.classList.add('active');
+      tab.setAttribute('aria-selected', 'true');
+      applyFilters(tab.dataset.filter, searchInput ? searchInput.value : '');
+    });
   });
+
+  if (searchInput) {
+    searchInput.addEventListener('input', (e) => {
+      applyFilters(getActiveCategory(), e.target.value);
+    });
+  }
 }
 
-function applyFilterAndSearch(filterCategory, searchQuery) {
-  const projectCards = document.querySelectorAll('.project-card');
+function applyFilters(category, rawQuery) {
+  const query = rawQuery.toLowerCase().trim();
+  const rows = document.querySelectorAll('.project-row');
+  const emptyState = document.getElementById('emptyState');
+  let visibleCount = 0;
 
-  projectCards.forEach(card => {
-    const cardCategory = card.getAttribute('data-category');
-    const cardKeywords = card.getAttribute('data-keywords') || '';
-    const cardText = card.textContent.toLowerCase();
+  rows.forEach((row) => {
+    const matchesCategory = category === 'all' || row.dataset.category === category;
+    const searchable = `${row.dataset.keywords || ''} ${row.textContent}`.toLowerCase();
+    const matchesQuery = !query || searchable.includes(query);
 
-    const matchesCategory = (filterCategory === 'all' || cardCategory === filterCategory);
-    const matchesSearch = !searchQuery || cardKeywords.includes(searchQuery) || cardText.includes(searchQuery);
-
-    if (matchesCategory && matchesSearch) {
-      card.style.display = 'flex';
-      card.style.animation = 'fadeIn 0.3s ease forwards';
+    if (matchesCategory && matchesQuery) {
+      row.hidden = false;
+      visibleCount += 1;
     } else {
-      card.style.display = 'none';
+      row.hidden = true;
+    }
+  });
+
+  if (emptyState) {
+    emptyState.hidden = visibleCount > 0;
+  }
+}
+
+function initModalEvents() {
+  const modal = document.getElementById('projectModal');
+  if (!modal) return;
+
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal) window.closeProjectModal();
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && modal.classList.contains('active')) {
+      window.closeProjectModal();
     }
   });
 }
 
-// Animated Numbers for Stats
-function initStatsCounter() {
-  const statNumbers = document.querySelectorAll('.stat-number');
-  let animated = false;
-
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting && !animated) {
-        animated = true;
-        statNumbers.forEach(num => {
-          const target = parseInt(num.getAttribute('data-target'), 10);
-          if (isNaN(target)) return;
-
-          let current = 0;
-          const duration = 1400;
-          const stepTime = 30;
-          const totalSteps = duration / stepTime;
-          const increment = target / totalSteps;
-
-          const timer = setInterval(() => {
-            current += increment;
-            if (current >= target) {
-              current = target;
-              clearInterval(timer);
-              if (target === 2 || target === 9) {
-                num.textContent = target + '+';
-              } else if (target === 100) {
-                num.textContent = '100%';
-              } else {
-                num.textContent = target;
-              }
-            } else {
-              num.textContent = Math.floor(current);
-            }
-          }, stepTime);
-        });
-      }
-    });
-  }, { threshold: 0.5 });
-
-  const statsSection = document.querySelector('.hero-stats-grid');
-  if (statsSection) observer.observe(statsSection);
+function escapeHtml(text) {
+  const div = document.createElement('div');
+  div.textContent = text;
+  return div.innerHTML;
 }
 
-// Modal View Handler
-window.openProjectModal = function(projectId) {
+window.openProjectModal = function (projectId) {
   const modal = document.getElementById('projectModal');
-  const modalBody = document.getElementById('modalBody');
+  const categoryEl = document.getElementById('modalCategory');
+  const body = document.getElementById('modalBody');
   const spec = projectSpecs[projectId];
 
-  if (!modal || !modalBody || !spec) return;
+  if (!modal || !body || !spec) return;
 
-  const highlightsHtml = spec.highlights.map(h => `<li><i class="fa-solid fa-check"></i> <span>${h}</span></li>`).join('');
-  const tagsHtml = spec.techStack.map(t => `<span class="tech-pill">${t}</span>`).join(' ');
+  lastFocusedElement = document.activeElement;
+  if (categoryEl) categoryEl.textContent = spec.category;
 
-  modalBody.innerHTML = `
-    <div class="card-top">
-      <div class="category-badge badge-windows">${spec.category}</div>
-      <span class="version-tag">${spec.version}</span>
-    </div>
-    <h2>${spec.title}</h2>
-    <p class="modal-summary" style="margin-top: 0.5rem; color: var(--text-muted); font-size: 0.95rem;">${spec.summary}</p>
+  const highlights = spec.highlights.map((item) => `<li>${escapeHtml(item)}</li>`).join('');
+  const stackLine = spec.techStack.map((item) => escapeHtml(item)).join(' · ');
 
-    <div class="modal-meta-grid">
-      <div class="modal-meta-item">
-        <label>Architecture</label>
-        <span>Win32 / Modular</span>
+  body.innerHTML = `
+    <h2 id="modalTitle">${escapeHtml(spec.title)}</h2>
+    <p class="modal-summary">${escapeHtml(spec.summary)}</p>
+
+    <dl class="modal-facts">
+      <div>
+        <dt>Output</dt>
+        <dd><code>${escapeHtml(spec.artifact)}</code></dd>
       </div>
-      <div class="modal-meta-item">
-        <label>License</label>
-        <span>${spec.license}</span>
+      <div>
+        <dt>Setup</dt>
+        <dd>${escapeHtml(spec.architecture)}</dd>
       </div>
-      <div class="modal-meta-item">
-        <label>Binary Type</label>
-        <span>Standalone / GUI</span>
+      <div>
+        <dt>License</dt>
+        <dd>${escapeHtml(spec.license)}</dd>
       </div>
+    </dl>
+
+    <div class="modal-section">
+      <h3>What it does</h3>
+      <ul>${highlights}</ul>
     </div>
 
-    <div class="spec-block">
-      <h4><i class="fa-solid fa-microchip"></i> Key Architectural Highlights</h4>
-      <ul>${highlightsHtml}</ul>
+    <div class="modal-section">
+      <h3>${escapeHtml(spec.commandLabel)}</h3>
+      <div class="modal-cmd-wrap"><pre class="modal-cmd"><code>${escapeHtml(spec.buildCmd)}</code></pre></div>
     </div>
 
-    <div class="spec-block">
-      <h4><i class="fa-solid fa-terminal"></i> Production PyInstaller Build Command</h4>
-      <div class="code-terminal"><code>${spec.buildCmd}</code></div>
+    <div class="modal-section">
+      <h3>Stack</h3>
+      <p class="modal-stack-text">${stackLine}</p>
     </div>
 
-    <div class="spec-block">
-      <h4><i class="fa-solid fa-code"></i> Technologies &amp; Libraries</h4>
-      <div class="tech-stack-row">${tagsHtml}</div>
-    </div>
-
-    <div class="project-actions" style="margin-top: 1.5rem;">
-      <a href="${spec.github}" target="_blank" rel="noopener noreferrer" class="btn btn-outline">
-        <i class="fa-brands fa-github"></i> GitHub Repository
-      </a>
-      <a href="${spec.download}" class="btn btn-primary">
-        <i class="fa-solid fa-arrow-up-right-from-square"></i> ${spec.downloadLabel}
-      </a>
+    <div class="modal-links">
+      <a href="${escapeHtml(spec.github)}" target="_blank" rel="noopener noreferrer">GitHub &#8599;</a>
+      <a href="${escapeHtml(spec.download)}" target="_blank" rel="noopener noreferrer">${escapeHtml(spec.downloadLabel)} &#8599;</a>
     </div>
   `;
 
   modal.classList.add('active');
+  modal.setAttribute('aria-hidden', 'false');
   document.body.style.overflow = 'hidden';
+
+  const closeBtn = modal.querySelector('.modal-close');
+  if (closeBtn) closeBtn.focus();
 };
 
-window.closeProjectModal = function() {
+window.closeProjectModal = function () {
   const modal = document.getElementById('projectModal');
-  if (modal) {
-    modal.classList.remove('active');
-    document.body.style.overflow = 'auto';
+  if (!modal) return;
+
+  modal.classList.remove('active');
+  modal.setAttribute('aria-hidden', 'true');
+  document.body.style.overflow = '';
+
+  if (lastFocusedElement && typeof lastFocusedElement.focus === 'function') {
+    lastFocusedElement.focus();
+    lastFocusedElement = null;
   }
 };
 
-// Close modal on escape key or clicking backdrop
-document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') closeProjectModal();
-});
-
-document.getElementById('projectModal')?.addEventListener('click', (e) => {
-  if (e.target.id === 'projectModal') closeProjectModal();
-});
-
-// Copy to Clipboard Utility
-window.copyToClipboard = function(text, btnElement) {
-  navigator.clipboard.writeText(text).then(() => {
-    showToast(`Copied "${text}" to clipboard!`);
-    const icon = btnElement.querySelector('i');
-    if (icon) {
-      icon.className = 'fa-solid fa-check text-emerald';
+window.copyToClipboard = function (text, btn) {
+  const onSuccess = () => {
+    showToast(`Copied ${text}`);
+    if (btn) {
+      const original = btn.textContent;
+      btn.textContent = 'Copied';
       setTimeout(() => {
-        icon.className = 'fa-regular fa-copy';
-      }, 2000);
+        btn.textContent = original;
+      }, 1800);
     }
-  }).catch(() => {
-    showToast('Failed to copy to clipboard.');
-  });
+  };
+
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(onSuccess).catch(() => {
+      showToast('Could not copy automatically.');
+    });
+  } else {
+    showToast('Could not copy automatically.');
+  }
 };
 
-// Toast Notification
+let toastTimer = null;
 function showToast(message) {
   const toast = document.getElementById('toast');
   if (!toast) return;
 
-  toast.innerHTML = `<i class="fa-solid fa-circle-check text-emerald"></i> <span>${message}</span>`;
+  toast.textContent = message;
   toast.classList.add('show');
 
-  setTimeout(() => {
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
     toast.classList.remove('show');
-  }, 3000);
+  }, 2400);
 }
 
-// Contact Form Handler
 function initContactForm() {
   const form = document.getElementById('contactForm');
+  const feedback = document.getElementById('formFeedback');
   if (!form) return;
 
-  window.handleFormSubmit = function(event) {
+  form.addEventListener('submit', (event) => {
     event.preventDefault();
-    const name = document.getElementById('name').value;
-    const email = document.getElementById('email').value;
-    const subject = document.getElementById('subject').value;
-    const message = document.getElementById('message').value;
-    const feedback = document.getElementById('formFeedback');
 
-    const mailtoUrl = `mailto:digvijaypankar73@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent("From: " + name + " (" + email + ")\n\n" + message)}`;
-    
-    feedback.className = 'form-feedback success';
-    feedback.innerHTML = `✓ Thank you, <strong>${name}</strong>! Your email client will now launch addressed to <code>digvijaypankar73@gmail.com</code>.`;
+    const name = document.getElementById('name').value.trim();
+    const email = document.getElementById('email').value.trim();
+    const subject = document.getElementById('subject').value.trim();
+    const message = document.getElementById('message').value.trim();
 
-    setTimeout(() => {
-      window.location.href = mailtoUrl;
-    }, 800);
-  };
+    const body = `From: ${name} (${email})\n\n${message}`;
+    const mailtoUrl = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+
+    if (feedback) {
+      feedback.textContent = `Opening email draft to ${CONTACT_EMAIL}...`;
+    }
+
+    window.location.href = mailtoUrl;
+  });
 }
 
-// Footer Year
 function updateFooterYear() {
   const yearEl = document.getElementById('currentYear');
   if (yearEl) {
-    yearEl.textContent = new Date().getFullYear();
+    yearEl.textContent = String(new Date().getFullYear());
   }
 }

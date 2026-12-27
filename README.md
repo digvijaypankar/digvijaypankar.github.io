@@ -11,7 +11,7 @@ The portfolio links to separate repositories for the desktop and hardware projec
 ## Contact
 
 - **Digvijay Satappa Pankar**
-- **Email:** [digvijaypankar73@gmail.com](mailto:digvijaypankar73@gmail.com)
+- **Email:** [pankardigvijay@gmail.com](mailto:pankardigvijay@gmail.com)
 - **Phone:** [+91 9922193414](tel:+919922193414)
 - **Location:** Kolhapur, Maharashtra, India
 - **Company:** [Compserv Consultants Private Limited](https://www.compservtech.com/)
